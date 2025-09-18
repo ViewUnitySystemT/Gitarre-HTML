@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Audio & MIDI Test Studio</title>
+  <style>
+    :root { --bg:#0f1115; --card:#171a21; --muted:#9aa5b1; --fg:#e6e8eb; --acc:#7aa2f7; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+    header{padding:16px 24px;border-bottom:1px solid #272b36;position:sticky;top:0;background:linear-gradient(180deg,var(--bg),#0f111588)}
+    h1{margin:0;font-size:20px}
+    main{padding:20px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+    .card{background:var(--card);border:1px solid #272b36;border-radius:16px;padding:16px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+    button,select,input[type="range"],input[type="number"],input[type="file"]{background:#0f1115;border:1px solid #2c3242;color:var(--fg);padding:8px 10px;border-radius:10px}
+    button{cursor:pointer}
+    button.primary{background:var(--acc);color:#0b1020;border:none}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .muted{color:var(--muted);font-size:12px}
+    .ok{color:#98f5e1}
+    .warn{color:#f7c948}
+    .err{color:#ef536d}
+    pre{white-space:pre-wrap;background:#0f1115;border:1px dashed #2c3242;border-radius:12px;padding:10px;max-height:220px;overflow:auto}
+    .meter{height:8px;background:#0f1115;border:1px solid #2c3242;border-radius:999px;overflow:hidden}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,#7aa2f7,#98f5e1)}
+    canvas{width:100%;height:120px;background:#0b0d12;border:1px solid #2c3242;border-radius:12px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎧 Audio & MIDI Test Studio <span class="muted">– alles-in-einem Testrig</span></h1>
+  </header>
+  <main>
+
+    <!-- SYSTEM / DIAGNOSTIK -->
+    <section class="card">
+      <h2>System & Features</h2>
+      <div class="row">
+        <button id="btn-init" class="primary">🔊 Audio aktivieren</button>
+        <button id="btn-diagnose">🩺 Diagnose</button>
+      </div>
+      <div class="grid">
+        <div>
+          <div>Sample Rate: <span id="sr">–</span></div>
+          <div>LatencyHint: <span id="lh">–</span></div>
+          <div>State: <span id="state">–</span></div>
+          <div>AudioWorklet: <span id="aw">–</span></div>
+          <div>MediaRecorder: <span id="mr">–</span></div>
+          <div>WebMIDI: <span id="midi">–</span></div>
+        </div>
+        <div>
+          <div>CPU / XRuns (heur.): <span id="xruns">–</span></div>
+          <div class="meter"><div id="cpubar" class="bar"></div></div>
+          <div class="muted">Schätze DSP-Last über Planer-Drift</div>
+        </div>
+      </div>
+      <pre id="log"></pre>
+    </section>
+
+    <!-- OSCILLATOR / SYNTH TEST -->
+    <section class="card">
+      <h2>Oszillator & Gain / Clipping</h2>
+      <div class="row">
+        Wellenform
+        <select id="wave">
+          <option>sine</option><option>square</option><option>sawtooth</option><option>triangle</option>
+        </select>
+        Hz <input type="number" id="hz" value="440" min="20" max="20000" step="1" style="width:100px" />
+        Gain <input type="range" id="gain" min="0" max="1" step="0.001" value="0.2" />
+        <button id="btn-osc">▶︎ Start</button>
+      </div>
+      <div class="row"><canvas id="scope"></canvas></div>
+      <div class="muted">Hinweis: Leises Signal vermeiden Clipping. Scope zeigt Zeitbereich (RMS/Peak).</div>
+    </section>
+
+    <!-- SAMPLE PLAYER / LOADER -->
+    <section class="card">
+      <h2>Sampler / File-Playback</h2>
+      <div class="row">
+        <input type="file" id="file" accept="audio/*" />
+        <button id="btn-load">📥 Laden</button>
+        <button id="btn-play-buf" disabled>▶️ Abspielen</button>
+        <button id="btn-stop-buf" disabled>⏹️ Stop</button>
+      </div>
+      <div class="row">
+        <label>Loop <input type="checkbox" id="loop" /></label>
+        <label>Rate <input type="range" id="rate" min="0.25" max="2" step="0.01" value="1"/></label>
+      </div>
+      <audio id="htmlAudio" controls class="row" style="width:100%"></audio>
+      <div class="muted">Zwei Pfade: WebAudio BufferSource und HTMLAudioTag (zum Vergleich).</div>
+    </section>
+
+    <!-- RECORDING / PLAYBACK -->
+    <section class="card">
+      <h2>Recording → Playback</h2>
+      <div class="row">
+        <button id="btn-rec">⏺️ Aufnahme</button>
+        <button id="btn-stop-rec" disabled>⏹️ Stop</button>
+        <span id="rec-status" class="muted">–</span>
+      </div>
+      <div class="row" id="rec-list"></div>
+      <div class="muted">Aufnahme via MediaRecorder (mic). Erlaubnis notwendig.</div>
+    </section>
+
+    <!-- METRONOM & SCHEDULER DRIFT -->
+    <section class="card">
+      <h2>Metronom & Scheduler-Drift</h2>
+      <div class="row">
+        BPM <input type="number" id="bpm" value="120" style="width:80px" />
+        <button id="btn-click">🕒 Start</button>
+        <span class="muted">Click ist kurzer Sinus (kein Tone.js nötig)</span>
+      </div>
+      <div>Drift (ms): <span id="drift">–</span></div>
+    </section>
+
+    <!-- WEB MIDI -->
+    <section class="card">
+      <h2>Web MIDI – In/Out & Synth</h2>
+      <div class="row">
+        <button id="btn-midi">🎹 MIDI aktivieren</button>
+        Kanal <input type="number" id="ch" value="1" min="1" max="16" style="width:60px" />
+        Note <input type="number" id="note" value="60" min="0" max="127" style="width:70px" />
+        <button id="btn-note-on">Note On</button>
+        <button id="btn-note-off">Note Off</button>
+      </div>
+      <div class="row">
+        In: <select id="midiIn"></select>
+        Out: <select id="midiOut"></select>
+      </div>
+      <div class="muted">Eingehende MIDI-Noten werden an den eingebauten Test-Synth (WebAudio) und optional an Out durchgeschleift.</div>
+    </section>
+
+    <!-- EXPORT / SNAPSHOT -->
+    <section class="card">
+      <h2>Export & Snapshot</h2>
+      <div class="row">
+        <button id="btn-snapshot">📄 Diagnose speichern</button>
+        <a id="dl" download="diagnose.txt" class="muted">–</a>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+(function(){
+  const $ = (id)=>document.getElementById(id);
+  const logEl = $('log');
+  const meterBar = $('cpubar');
+  let audioCtx = null, masterGain = null, analyser = null, osc = null, scopeRAF = 0, bufSrc = null;
+  let driftTimer = 0, lastClick = 0, driftEMA = null;
+  let rec = null, recChunks = [], recStream = null;
+  let xruns = 0, xrunsTimer = 0;
+  let midiAccess = null;
+
+  function log(...args){
+    const t = new Date().toLocaleTimeString();
+    logEl.textContent += `[${t}] ` + args.join(' ') + "\n";
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function fmt(ok){return ok?'<span class="ok">JA</span>':'<span class="err">NEIN</span>'}
+
+  async function ensureAudio(){
+    if(audioCtx) return audioCtx;
+    audioCtx = new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+    masterGain = audioCtx.createGain(); masterGain.gain.value = 0.9; masterGain.connect(audioCtx.destination);
+    analyser = audioCtx.createAnalyser(); analyser.fftSize = 2048; analyser.connect(masterGain);
+    $('sr').textContent = audioCtx.sampleRate + ' Hz';
+    $('lh').textContent = audioCtx.baseLatency? (audioCtx.baseLatency*1000).toFixed(1)+' ms' : 'n/a';
+    $('state').textContent = audioCtx.state;
+    $('aw').innerHTML = fmt(!!audioCtx.audioWorklet);
+    $('mr').innerHTML = fmt(!!window.MediaRecorder);
+    $('midi').innerHTML = fmt(!!navigator.requestMIDIAccess);
+
+    audioCtx.onstatechange = ()=>{ $('state').textContent = audioCtx.state; };
+
+    // Lightweight CPU estimate via interval drift
+    let last = performance.now();
+    xrunsTimer = setInterval(()=>{
+      const now = performance.now();
+      const drift = now - last - 100;
+      last = now;
+      const load = Math.min(1, Math.max(0, (drift+5)/50));
+      meterBar.style.width = (load*100).toFixed(1)+'%';
+      if(drift>15) xruns++;
+      $('xruns').textContent = `${xruns} / drift ${drift.toFixed(1)}ms`;
+    },100);
+
+    return audioCtx;
+  }
+
+  function startScope(){
+    const canvas = $('scope'); const ctx = canvas.getContext('2d');
+    const buf = new Uint8Array(analyser.fftSize);
+    function draw(){
+      scopeRAF = requestAnimationFrame(draw);
+      analyser.getByteTimeDomainData(buf);
+      const w=canvas.width=canvas.clientWidth, h=canvas.height=canvas.clientHeight;
+      ctx.clearRect(0,0,w,h); ctx.lineWidth=2; ctx.strokeStyle='#7aa2f7';
+      ctx.beginPath();
+      for(let i=0;i<buf.length;i++){
+        const x=i/buf.length*w; const y=(buf[i]/255)*h;
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    }
+    if(!scopeRAF) draw();
+  }
+
+  // ===== OSC TEST =====
+  $('btn-osc').onclick = async ()=>{
+    await ensureAudio();
+    if(!osc){
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain(); g.gain.value = parseFloat($('gain').value);
+      o.type = $('wave').value; o.frequency.value = parseFloat($('hz').value);
+      o.connect(g).connect(analyser);
+      o.start(); osc = {o,g};
+      $('btn-osc').textContent='⏹︎ Stop';
+      startScope();
+      log('Osc gestartet', o.type, o.frequency.value+'Hz');
+    }else{
+      osc.o.stop(); osc.o.disconnect(); osc.g.disconnect(); osc=null;
+      cancelAnimationFrame(scopeRAF); scopeRAF=0; log('Osc gestoppt');
+      $('btn-osc').textContent='▶︎ Start';
+    }
+  };
+  $('hz').oninput=()=>{ if(osc) osc.o.frequency.value=parseFloat($('hz').value) };
+  $('wave').onchange=()=>{ if(osc) osc.o.type=$('wave').value };
+  $('gain').oninput=()=>{ if(osc) osc.g.gain.value=parseFloat($('gain').value) };
+
+  // ===== BUFFER / FILE =====
+  let loadedBuf = null;
+  $('btn-load').onclick = async ()=>{
+    await ensureAudio();
+    const f = $('file').files?.[0];
+    if(!f){ log('⚠️ Keine Datei gewählt'); return; }
+    const arr = await f.arrayBuffer();
+    loadedBuf = await audioCtx.decodeAudioData(arr);
+    $('htmlAudio').src = URL.createObjectURL(new Blob([arr]));
+    $('btn-play-buf').disabled=false; $('btn-stop-buf').disabled=false;
+    log('Geladen:', f.name, loadedBuf.duration.toFixed(2)+'s', loadedBuf.sampleRate+'Hz');
+  };
+  $('btn-play-buf').onclick = ()=>{
+    if(!loadedBuf){ log('Kein Buffer'); return; }
+    if(bufSrc){ try{bufSrc.stop();}catch{} }
+    bufSrc = audioCtx.createBufferSource();
+    bufSrc.buffer = loadedBuf; bufSrc.loop = $('loop').checked; bufSrc.playbackRate.value = parseFloat($('rate').value);
+    bufSrc.connect(analyser); bufSrc.start(); startScope();
+    log('Buffer start', 'loop='+bufSrc.loop, 'rate='+bufSrc.playbackRate.value);
+  };
+  $('btn-stop-buf').onclick = ()=>{ if(bufSrc){ try{bufSrc.stop();}catch{} bufSrc.disconnect(); bufSrc=null; log('Buffer stop'); } };
+  $('rate').oninput=()=>{ if(bufSrc) bufSrc.playbackRate.value=parseFloat($('rate').value) };
+
+  // ===== RECORDING =====
+  $('btn-rec').onclick = async ()=>{
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      recStream = stream; recChunks = [];
+      rec = new MediaRecorder(stream);
+      rec.ondataavailable = (e)=>{ if(e.data.size>0) recChunks.push(e.data); };
+      rec.onstop = ()=>{
+        const blob = new Blob(recChunks,{type:rec.mimeType});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href=url; a.textContent='▶️ Aufnahme ('+rec.mimeType+')'; a.onclick=(ev)=>{ev.preventDefault(); new Audio(url).play();};
+        $('rec-list').prepend(a);
+        $('rec-status').textContent='Fertig';
+        stream.getTracks().forEach(t=>t.stop());
+      };
+      rec.start(); $('rec-status').textContent='Aufnahme läuft…';
+      $('btn-rec').disabled=true; $('btn-stop-rec').disabled=false;
+      log('Recording gestartet', rec.mimeType||'mime?');
+    }catch(err){ log('Mic Fehler:', err.message); $('rec-status').textContent='Fehler'; }
+  };
+  $('btn-stop-rec').onclick = ()=>{ if(rec && rec.state!=='inactive'){ rec.stop(); $('btn-rec').disabled=false; $('btn-stop-rec').disabled=true; }};
+
+  // ===== METRONOM & DRIFT =====
+  $('btn-click').onclick = async ()=>{
+    await ensureAudio();
+    const running = $('btn-click').dataset.running==='1';
+    if(running){ clearInterval(driftTimer); $('btn-click').dataset.running='0'; $('btn-click').textContent='🕒 Start'; return; }
+    const bpm = ()=>parseFloat($('bpm').value)||120;
+    driftEMA = null; lastClick = audioCtx.currentTime;
+    function tick(){
+      const t = audioCtx.currentTime;
+      // simple beep
+      const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+      o.frequency.value = 1000; g.gain.value = 0.001; // very short click
+      o.connect(g).connect(masterGain); o.start(); o.stop(t+0.03);
+      const target = lastClick + 60/bpm();
+      const drift = (t - target)*1000; // in ms
+      driftEMA = driftEMA==null? drift : (0.9*driftEMA + 0.1*drift);
+      $('drift').textContent = (driftEMA).toFixed(2);
+      lastClick = t;
+    }
+    tick();
+    driftTimer = setInterval(tick, 60/bpm()*1000);
+    $('btn-click').dataset.running='1'; $('btn-click').textContent='⏹ Stop';
+  };
+
+  // ===== MIDI =====
+  function listMIDI(){
+    const inSel = $('midiIn'), outSel = $('midiOut');
+    inSel.innerHTML=''; outSel.innerHTML='';
+    for(const input of midiAccess.inputs.values()){
+      const o = document.createElement('option'); o.value = input.id; o.textContent = input.name; inSel.appendChild(o);
+    }
+    for(const output of midiAccess.outputs.values()){
+      const o = document.createElement('option'); o.value = output.id; o.textContent = output.name; outSel.appendChild(o);
+    }
+  }
+  function getOutput(){
+    const id = $('midiOut').value; for(const o of midiAccess.outputs.values()){ if(o.id===id) return o; } return null;
+  }
+  function synthNote(on, note, vel=100){
+    const t = audioCtx.currentTime; const f = 440*Math.pow(2,(note-69)/12);
+    const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+    o.type='sine'; o.frequency.value=f; g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(on? (vel/127)*0.2 : 0, t + (on?0.005:0.2));
+    o.connect(g).connect(masterGain); o.start(t); o.stop(t+1.5);
+  }
+  $('btn-midi').onclick = async ()=>{
+    try{
+      midiAccess = await navigator.requestMIDIAccess({sysex:false});
+      listMIDI();
+      midiAccess.onstatechange = ()=>{ listMIDI(); log('MIDI state change'); };
+      for(const input of midiAccess.inputs.values()){
+        input.onmidimessage = (msg)=>{
+          const [st, d1, d2] = msg.data; const type = st & 0xF0; const ch = (st & 0x0F)+1;
+          if(type===0x90 && d2>0){ synthNote(true, d1, d2); const out=getOutput(); if(out) out.send([st,d1,d2]); log(`MIDI IN ch${ch} NoteOn ${d1} v${d2}`);}
+          else if(type===0x80 || (type===0x90 && d2===0)){ synthNote(false, d1, d2); const out=getOutput(); if(out) out.send([st,d1,d2]); log(`MIDI IN ch${ch} NoteOff ${d1}`);}
+        };
+      }
+      log('MIDI bereit');
+    }catch(err){ log('MIDI Fehler:', err.message); }
+  };
+  $('btn-note-on').onclick = ()=>{
+    const ch = (parseInt($('ch').value)-1)&0x0F; const n = parseInt($('note').value)&0x7F; const out=getOutput();
+    if(out) out.send([0x90|ch,n,100]); synthNote(true,n,100); log('NoteOn', n);
+  };
+  $('btn-note-off').onclick = ()=>{
+    const ch = (parseInt($('ch').value)-1)&0x0F; const n = parseInt($('note').value)&0x7F; const out=getOutput();
+    if(out) out.send([0x80|ch,n,0]); synthNote(false,n,0); log('NoteOff', n);
+  };
+
+  // ===== SNAPSHOT =====
+  $('btn-snapshot').onclick = ()=>{
+    const diag = `Audio: ${$('sr').textContent} latency=${$('lh').textContent} state=${$('state').textContent}\n`+
+                 `AW:${$('aw').textContent} MR:${$('mr').textContent} MIDI:${$('midi').textContent}\n`+
+                 `XRuns:${$('xruns').textContent}\n`+
+                 `Log:\n${logEl.textContent}`;
+    const blob = new Blob([diag],{type:'text/plain'}); const url = URL.createObjectURL(blob);
+    const a = $('dl'); a.href = url; a.textContent = 'Download diagnose.txt';
+  };
+
+  // ===== GLOBAL INIT / DIAGNOSE BUTTONS =====
+  $('btn-init').onclick = async ()=>{ await ensureAudio(); log('AudioContext geöffnet'); };
+  $('btn-diagnose').onclick = async ()=>{
+    await ensureAudio();
+    const ua = navigator.userAgent;
+    log('UA', ua);
+    log('Output latency (baseLatency):', audioCtx.baseLatency? (audioCtx.baseLatency*1000).toFixed(2)+'ms' : 'n/a');
+    log('Output channel count:', audioCtx.destination.maxChannelCount);
+    log('AudioWorklet support:', !!audioCtx.audioWorklet);
+    log('MediaRecorder support:', !!window.MediaRecorder);
+    log('MIDI support:', !!navigator.requestMIDIAccess);
+  };
+})();
+</script>
+</body>
+</html>

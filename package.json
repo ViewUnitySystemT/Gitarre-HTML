@@ -1,0 +1,33 @@
+{
+  "name": "guitar-app-e2e-tests",
+  "version": "1.0.0",
+  "description": "End-to-End Tests für Gitarren-App",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:report": "playwright show-report",
+    "install": "playwright install",
+    "install:deps": "playwright install-deps"
+  },
+  "keywords": [
+    "playwright",
+    "e2e",
+    "testing",
+    "guitar",
+    "audio",
+    "music"
+  ],
+  "author": "Raymond Demitrio Tel",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "@faker-js/faker": "^8.3.1"
+  },
+  "dependencies": {
+    "faker": "^6.6.6"
+  }
+}
+

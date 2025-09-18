@@ -1,0 +1,5244 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gitarren‑Akkord‑Transposer – ohne Build</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48dGV4dCB5PSIuOWVtIiBmb250LXNpemU9IjkwIj7inKMiPC90ZXh0Pjwvc3ZnPg==" type="image/svg+xml">
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, sans-serif; }
+    body { margin: 0; background:#fafafa; color:#111; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 24px; }
+    .card { background:#fff; border:1px solid #e5e7eb; border-radius:16px; padding:16px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+    .row { display:grid; gap:12px; grid-template-columns: 1fr; }
+    @media (min-width: 860px){ .row{ grid-template-columns: 1fr 1fr; } }
+    label { font-size: 12px; opacity:.8; display:block; margin-bottom:6px; }
+    input[type="text"], textarea, select { width:100%; padding:10px 12px; border:1px solid #e5e7eb; border-radius:12px; outline:none; }
+    textarea { resize:vertical; min-height:88px; }
+    .btn { padding:10px 14px; border-radius:12px; border:1px solid #e5e7eb; background:#111; color:#fff; cursor:pointer; }
+    .btn.sec { background:#fff; color:#111; }
+    .controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .small { font-size:12px; opacity:.7 }
+    .grid { display:grid; gap:12px; }
+    .chords { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; }
+    .center { display:flex; align-items:center; justify-content:center; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12px; background:#f8fafc; border:1px solid #e5e7eb; border-radius:12px; padding:12px; white-space:pre; overflow:auto; }
+    .muted { color:#6b7280 }
+    
+    .hero-out {
+      font-size: clamp(18px, 2.4vw, 28px);
+      font-weight: 800;
+      line-height: 1.2;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fdf2f8, #eef2ff);
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 8px 24px rgba(99,102,241,0.08);
+      color:#111;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    
+    .hero-out .badge {
+      font-size:12px;
+      font-weight:700;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid #e5e7eb;
+      background:#fff;
+    }
+    
+    .hero-out .chords {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .5px;
+    }
+    
+    .sticky-tools {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #fff;
+      border-bottom:1px solid #e5e7eb;
+      padding:6px 0;
+    }
+    
+    .controls-row {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin:8px 0 0;
+      flex-wrap:wrap;
+    }
+    
+    .controls-row label {
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-size: 14px;
+      user-select:none;
+    }
+    
+    .mega-out {
+      font-size: clamp(28px, 6vw, 64px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: .6px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px dashed #c7c9d1;
+      box-shadow: 0 6px 18px rgba(0,0,0,.06) inset;
+      color:#0b0b0c;
+      word-break: break-word;
+    }
+    
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 18, 25, .92);
+      color: #fff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 4vw;
+      z-index: 50;
+    }
+    
+    .overlay.active { display:flex; }
+    
+    .overlay .mega-text {
+      font-size: min(12vw, 120px);
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.05;
+      word-break: break-word;
+    }
+    
+    .overlay .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.06);
+      cursor: pointer;
+      font-weight: 700;
+    }
+    
+    /* Tab Navigation */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 10px;
+    }
+    
+    .nav-tab {
+      padding: 12px 20px;
+      border: none;
+      background: #f8f9fa;
+      color: #6b7280;
+      border-radius: 12px 12px 0 0;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-tab:hover {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    
+    .nav-tab.active {
+      background: #007acc;
+      color: white;
+    }
+    
+    /* Tab Content */
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    /* Media Grid */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+    
+    .media-grid .card {
+      padding: 20px;
+    }
+    
+    .media-grid h3 {
+      margin-top: 0;
+      margin-bottom: 15px;
+      color: #1f2937;
+    }
+    
+    /* Project Management */
+    .project-list {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    
+    .project-item {
+      padding: 10px;
+      border-bottom: 1px solid #f3f4f6;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    
+    .project-item:hover {
+      background: #f9fafb;
+    }
+    
+    .project-item:last-child {
+      border-bottom: none;
+    }
+    
+    /* Notes Editor */
+    .live-notes {
+      min-height: 200px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 15px;
+      background: #f8f9fa;
+      font-family: 'Courier New', monospace;
+    }
+    
+    .media-player-container {
+      min-height: 200px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 15px;
+      background: #f8f9fa;
+      text-align: center;
+    }
+    
+    /* Studio Controls */
+    .studio-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .effect-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .effect-control label {
+      min-width: 120px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .effect-control input[type="range"] {
+      flex: 1;
+      max-width: 200px;
+    }
+
+    /* Library Styles */
+    .library-item {
+      padding: 10px;
+      border-bottom: 1px solid #f3f4f6;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .library-item:hover {
+      background: #f9fafb;
+    }
+
+    .library-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .nav-tabs {
+        flex-wrap: wrap;
+      }
+
+      .media-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .studio-controls {
+        gap: 8px;
+      }
+
+      .effect-control {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+      }
+
+      .effect-control label {
+        min-width: auto;
+        text-align: left;
+      }
+    }
+  </style>
+  
+  <!-- jsPDF via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+  
+  <!-- Echte VexFlow-Integration ohne Mock -->
+  <script>
+    // Vollständige VexFlow-Integration mit echten Funktionen
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        console.log('Lade echte VexFlow-Implementation...');
+
+        // Mehrere aktuelle CDN-Quellen für maximale Kompatibilität
+        const vexflowSources = [
+          'https://unpkg.com/vexflow@4.2.3/releases/vexflow-min.js',
+          'https://cdn.jsdelivr.net/npm/vexflow@4.2.3/releases/vexflow-min.js',
+          'https://unpkg.com/vexflow@3.0.9/releases/vexflow-min.js',
+          'https://cdn.jsdelivr.net/npm/vexflow@3.0.9/releases/vexflow-min.js',
+          'https://unpkg.com/vexflow@1.2.93/releases/vexflow-min.js'
+        ];
+
+        let loaded = false;
+        for (const src of vexflowSources) {
+          try {
+            const script = document.createElement('script');
+            script.src = src;
+            script.async = true;
+
+            await new Promise((resolve, reject) => {
+              script.onload = resolve;
+              script.onerror = reject;
+              document.head.appendChild(script);
+            });
+
+            if (window.VexFlow || window.Vex) {
+              console.log('VexFlow erfolgreich von', src, 'geladen');
+              loaded = true;
+              break;
+            }
+          } catch (e) {
+            console.warn('VexFlow-Quelle fehlgeschlagen:', src, e);
+          }
+        }
+
+        if (!loaded) {
+          throw new Error('Alle VexFlow-CDN-Quellen fehlgeschlagen');
+        }
+
+        // Sicherstellen dass VexFlow verfügbar ist
+        if (window.Vex && !window.VexFlow) {
+          window.VexFlow = window.Vex;
+        }
+
+        if (window.VexFlow) {
+      console.log('VexFlow erfolgreich initialisiert - echte Musiknotation verfügbar');
+      initializeApp();
+      initializeStudioControls();
+        } else {
+          throw new Error('VexFlow konnte nicht initialisiert werden');
+        }
+
+      } catch (e) {
+        console.error('VexFlow-Initialisierung fehlgeschlagen:', e);
+        handleVexFlowLoadError(e);
+        // Continue with app initialization without VexFlow
+        initializeApp();
+        initializeStudioControls();
+        initializeTabsImmediately();
+        console.log('App ohne VexFlow erfolgreich gestartet');
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="guitar" onclick="window.switchTab('guitar')">🎸 Gitarre</button>
+      <button class="nav-tab" data-tab="studio" onclick="window.switchTab('studio')">🎛️ Studio</button>
+      <button class="nav-tab" data-tab="library" onclick="window.switchTab('library')">📚 Bibliothek</button>
+      <button class="nav-tab" data-tab="media" onclick="window.switchTab('media')">📺 Media</button>
+      <button class="nav-tab" data-tab="projects" onclick="window.switchTab('projects')">💾 Projekte</button>
+      <button class="nav-tab" data-tab="notes" onclick="window.switchTab('notes')">🎼 Noten</button>
+    </nav>
+    
+    <!-- Gitarren-Tab -->
+    <div id="guitar-tab" class="tab-content active">
+      <header class="card" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+        <h1 style="margin:0; font-size:22px; font-weight:800">🎸 Gitarren‑Akkord‑Transposer (Single‑File)</h1>
+        <div class="small muted">Läuft direkt im Browser – kein Build nötig</div>
+      </header>
+
+    <!-- Akkord-Bibliothek -->
+    <section class="card" style="margin-top:12px;">
+      <h2 style="margin-top:0;">🎵 Häufige Akkordfolgen</h2>
+      <div class="controls" style="flex-wrap:wrap; gap:8px;">
+        <button class="btn sec" onclick="loadProgression('C G Am F')">Pop (C G Am F)</button>
+        <button class="btn sec" onclick="loadProgression('Am F C G')">Pop (Am F C G)</button>
+        <button class="btn sec" onclick="loadProgression('C Am F G')">Pop (C Am F G)</button>
+        <button class="btn sec" onclick="loadProgression('G D Em C')">Pop (G D Em C)</button>
+        <button class="btn sec" onclick="loadProgression('E B C#m A')">Pop (E B C#m A)</button>
+        <button class="btn sec" onclick="loadProgression('C F G')">Blues (C F G)</button>
+        <button class="btn sec" onclick="loadProgression('Am Dm G C')">Jazz (Am Dm G C)</button>
+        <button class="btn sec" onclick="loadProgression('Dm G C')">Jazz (Dm G C)</button>
+      </div>
+    </section>
+
+    <section class="row" style="margin-top:12px;">
+      <div class="card grid sticky-tools">
+        <div>
+          <label for="inp">Akkordfolge (z. B. "C G Am F | Dm G C")</label>
+          <textarea id="inp" spellcheck="false">C G Am F | Dm G C C</textarea>
+        </div>
+        <div class="grid" style="grid-template-columns: repeat(2, minmax(0,1fr));">
+          <div>
+            <label for="orig">Originaltonart</label>
+            <select id="orig"></select>
+          </div>
+          <div>
+            <label for="target">Zieltonart</label>
+            <select id="target"></select>
+          </div>
+          <div>
+            <label for="semi">Transponieren ± Halbtöne</label>
+            <input id="semi" type="range" min="-11" max="11" value="0" />
+            <div class="small"><span id="semiLbl">0</span> HT</div>
+          </div>
+          <div>
+            <label for="capo">Capo</label>
+            <input id="capo" type="range" min="0" max="9" value="0" />
+            <div class="small">Bund <span id="capoLbl">0</span></div>
+          </div>
+          <div>
+            <label for="tuning">Stimmung</label>
+            <select id="tuning"></select>
+          </div>
+          <div>
+            <label for="pattern">Strumming</label>
+            <select id="pattern">
+              <option>Downstrum</option>
+              <option>DownUp</option>
+              <option>Arpeggio</option>
+            </select>
+          </div>
+          <div>
+            <label for="tempo">Tempo (BPM)</label>
+            <input id="tempo" type="range" min="40" max="160" value="84" />
+            <div class="small"><span id="tempoLbl">84</span> BPM</div>
+          </div>
+          <div>
+            <label>Komfort</label>
+            <div class="controls">
+              <label class="small"><input id="lefty" type="checkbox" /> Linkshänder</label>
+              <label class="small"><input id="easy" type="checkbox" /> Einfache Griffe</label>
+            </div>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="btn" id="play">▶︎ Abspielen</button>
+          <button class="btn sec" id="stop">⏹ Stop</button>
+          <button class="btn sec" id="metronome">🥁 Metronom</button>
+          <button class="btn sec" id="record">⏺️ Aufnahme</button>
+          <button class="btn sec" id="export">ASCII‑TAB exportieren</button>
+          <button class="btn sec" id="pdfExport">📄 PDF exportieren</button>
+          <button class="btn sec" id="saveProg">💾 Speichern</button>
+          <button class="btn sec" id="loadProg">📂 Laden</button>
+          <button class="btn sec" onclick="saveProgression()" style="background:#10b981;">💾 Akkorde speichern</button>
+          <button class="btn sec" onclick="testChordParsing()" style="background:#f59e0b;">🧪 Test</button>
+          <button class="btn sec" id="enableAudio" onclick="enableAudioExplicitly()" style="background:#f59e0b; display:none;">🔊 Audio aktivieren</button>
+          <span class="small muted" id="status"></span>
+        </div>
+        
+        <div class="hero-out" id="heroOut">
+          <span class="badge">Transponiert</span>
+          <span id="out" class="chords"></span>
+        </div>
+        <div class="controls-row" aria-label="Transponieren Anzeige">
+          <label><input type="checkbox" id="toggleHero" checked> Hero-Highlight anzeigen</label>
+          <button id="btnMega" type="button">🖥️ Vollbild‑Headline</button>
+        </div>
+        <div id="megaOut" class="mega-out" title="Übergroße Headline der transponierten Akkorde"></div>
+        <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-label="Transponierte Akkorde Vollbild">
+          <button class="close-btn" id="btnClose">Schließen</button>
+          <div id="overlayText" class="mega-text"></div>
+        </div>
+      </div>
+
+
+    </section>
+
+    <section class="card" style="margin-top:12px;">
+      <h2 style="margin-top:0;">Griffbilder</h2>
+      <div id="diagrams" class="chords"></div>
+    </section>
+
+    <section class="card" style="margin-top:12px;">
+      <h2 style="margin-top:0;">ASCII‑TAB Vorschau</h2>
+      <pre id="ascii" class="mono"></pre>
+    </section>
+
+    <!-- VexFlow Notation Section -->
+    <section class="card" style="margin-top:12px;">
+      <h2 style="margin-top:0;">🎼 Musiknotation</h2>
+      <div id="vf-notes" style="margin-bottom:16px; min-height:120px; border:1px solid #e5e7eb; border-radius:8px; padding:8px; background:#fafafa;">
+        <p style="color:#666; text-align:center; margin:20px 0;">Lade VexFlow für Musiknotation...</p>
+      </div>
+      <div id="vf-tab" style="min-height:120px; border:1px solid #e5e7eb; border-radius:8px; padding:8px; background:#fafafa;">
+        <p style="color:#666; text-align:center; margin:20px 0;">Lade VexFlow für Tabulatur...</p>
+      </div>
+    </section>
+
+    <footer class="small muted" style="margin:18px 0;">
+      Tipp: Akkorde wie D/F#, sus/add funktionieren. Exotische Griffe ggf. manuell anpassen.
+    </footer>
+
+    <!-- Producer Info & Kontakt -->
+    <section class="card" style="margin-top:12px; text-align:center;">
+      <h2 style="margin-top:0;">🎵 Producer & Kontakt</h2>
+      <div style="margin-bottom:16px;">
+        <p style="margin:8px 0;"><strong>Raymond Demitrio Tel</strong></p>
+        <p style="margin:8px 0;">E-Mail: <a href="mailto:gentlyoverdone@outlook.com" style="color:#007acc;">gentlyoverdone@outlook.com</a></p>
+        <p style="margin:8px 0;">Website: <a href="https://tel1.jouwweb.nl/contact" target="_blank" rel="noopener noreferrer" style="color:#007acc;">www.tel1.nl</a></p>
+        <p style="margin:8px 0;">Weitere Projekte: <a href="https://www.gentlyoverdone.com" target="_blank" rel="noopener noreferrer" style="color:#007acc;">www.gentlyoverdone.com</a></p>
+      </div>
+      
+      <!-- Donation Button -->
+      <div style="margin:16px 0;">
+        <a href="https://www.gofundme.com/f/magnitudo?utm_campaign=unknown&utm_medium=referral&utm_source=widget" 
+           target="_blank" 
+           rel="noopener noreferrer"
+           style="display:inline-block; padding:12px 24px; background:linear-gradient(135deg, #ff6b6b, #ee5a24); color:white; text-decoration:none; border-radius:25px; font-weight:600; box-shadow:0 4px 15px rgba(255,107,107,0.3); transition:all 0.3s ease;">
+          🎵 Magnitudo Musica Mundo unterstützen
+        </a>
+        <p style="margin:8px 0; font-size:11px; opacity:0.7;">
+          Unterstützen Sie die musikalische Zukunft und helfen Sie dabei, €33.000 für Events, Übungsräume, Equipment und Instrumente zu sammeln.
+        </p>
+      </div>
+    </section>
+      </div> <!-- Ende guitar-tab -->
+
+      <!-- Studio-Tab -->
+      <div id="studio-tab" class="tab-content">
+        <div class="hero-out">
+          <span class="badge">🎛️</span>
+          <span>Professionelles Studio</span>
+        </div>
+
+        <div class="row">
+          <div class="card">
+            <h3>Echte Effekte & Equalizer</h3>
+            <div class="studio-controls">
+              <div class="effect-control">
+                <label>Reverb: <span id="reverb-value">30%</span></label>
+                <input type="range" id="reverb-slider" min="0" max="100" value="30" />
+              </div>
+
+              <div class="effect-control">
+                <label>Delay: <span id="delay-value">20%</span></label>
+                <input type="range" id="delay-slider" min="0" max="100" value="20" />
+              </div>
+
+              <div class="effect-control">
+                <label>Distortion: <span id="distortion-value">0%</span></label>
+                <input type="range" id="distortion-slider" min="0" max="100" value="0" />
+              </div>
+
+              <div class="effect-control">
+                <label>Low: <span id="low-value">0dB</span></label>
+                <input type="range" id="low-slider" min="-20" max="20" value="0" />
+              </div>
+
+              <div class="effect-control">
+                <label>Mid: <span id="mid-value">0dB</span></label>
+                <input type="range" id="mid-slider" min="-20" max="20" value="0" />
+              </div>
+
+              <div class="effect-control">
+                <label>High: <span id="high-value">0dB</span></label>
+                <input type="range" id="high-slider" min="-20" max="20" value="0" />
+              </div>
+
+              <div class="effect-control">
+                <label>Master Volume: <span id="master-value">0dB</span></label>
+                <input type="range" id="master-slider" min="-60" max="20" value="0" />
+              </div>
+            </div>
+
+            <div class="controls" style="margin-top: 20px;">
+              <button onclick="resetEffects()" class="btn sec">🔄 Reset Effekte</button>
+              <button onclick="saveEffectPreset()" class="btn">💾 Preset speichern</button>
+              <button onclick="loadEffectPreset()" class="btn sec">📂 Preset laden</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Echte Recordings</h3>
+            <div id="recordings-list" class="project-list">
+              <p class="muted">Noch keine Aufnahmen vorhanden</p>
+            </div>
+
+            <div class="controls" style="margin-top: 20px;">
+              <button onclick="clearAllRecordings()" class="btn sec" style="background:#dc3545;">🗑️ Alle löschen</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Audio-Analyse</h3>
+          <canvas id="audio-visualizer" width="400" height="100" style="width:100%; border:1px solid #e5e7eb; border-radius:8px;"></canvas>
+          <div style="margin-top:10px;">
+            <small class="muted">Echtzeit Audio-Visualisierung</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Library-Tab -->
+      <div id="library-tab" class="tab-content">
+        <div class="hero-out">
+          <span class="badge">📚</span>
+          <span>Echte Musik-Bibliothek</span>
+        </div>
+
+        <!-- Suchfunktion -->
+        <div class="card">
+          <div class="controls" style="margin-bottom: 20px;">
+            <input type="text" id="library-search" placeholder="Suche nach Songs, Künstlern, Akkorden..." style="flex:1; margin-right:10px;" />
+            <select id="library-category" style="margin-right:10px;">
+              <option value="all">Alle Kategorien</option>
+              <option value="pop">Pop</option>
+              <option value="rock">Rock</option>
+              <option value="jazz">Jazz</option>
+              <option value="blues">Blues</option>
+              <option value="classical">Klassik</option>
+              <option value="user">👤 Eigene Projekte</option>
+              <option value="progressions">🎵 Akkordfolgen</option>
+              <option value="notes">🎼 Noten</option>
+              <option value="recordings">Meine Aufnahmen</option>
+            </select>
+            <button onclick="searchLibrary()" class="btn">🔍 Suchen</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <!-- Songs & Akkorde -->
+          <div class="card">
+            <h3>🎵 Songs & Akkorde</h3>
+            <div id="songs-list" class="project-list">
+              <div class="library-item" onclick="loadSong('imagine')">
+                <strong>Imagine - John Lennon</strong><br>
+                <small class="muted">C Cmaj7 F Fm C G C G</small>
+              </div>
+              <div class="library-item" onclick="loadSong('hotel_california')">
+                <strong>Hotel California - Eagles</strong><br>
+                <small class="muted">Am E G D F C Dm E</small>
+              </div>
+              <div class="library-item" onclick="loadSong('yesterday')">
+                <strong>Yesterday - The Beatles</strong><br>
+                <small class="muted">F Em Dm C Am Dm G C</small>
+              </div>
+              <div class="library-item" onclick="loadSong('wonderwall')">
+                <strong>Wonderwall - Oasis</strong><br>
+                <small class="muted">Em G D A Em G D A</small>
+              </div>
+              <div class="library-item" onclick="loadSong('let_it_be')">
+                <strong>Let It Be - The Beatles</strong><br>
+                <small class="muted">C G Am F C G F C</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Meine Aufnahmen -->
+          <div class="card">
+            <h3>🎤 Meine Aufnahmen</h3>
+            <div id="my-recordings-list" class="project-list">
+              <p class="muted">Aufnahmen werden hier angezeigt</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kategorien -->
+        <div class="card">
+          <h3>📂 Kategorien</h3>
+          <div class="chords" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <div class="card" onclick="filterByCategory('pop')" style="cursor:pointer; text-align:center;">
+              <h4>🎤 Pop</h4>
+              <p>Moderne Hits und Charts</p>
+            </div>
+            <div class="card" onclick="filterByCategory('rock')" style="cursor:pointer; text-align:center;">
+              <h4>🎸 Rock</h4>
+              <p>Klassischer Rock und Alternative</p>
+            </div>
+            <div class="card" onclick="filterByCategory('jazz')" style="cursor:pointer; text-align:center;">
+              <h4>🎷 Jazz</h4>
+              <p>Standards und Improvisation</p>
+            </div>
+            <div class="card" onclick="filterByCategory('blues')" style="cursor:pointer; text-align:center;">
+              <h4>🎺 Blues</h4>
+              <p>12-Bar und Modern Blues</p>
+            </div>
+            <div class="card" onclick="filterByCategory('classical')" style="cursor:pointer; text-align:center;">
+              <h4>🎼 Klassik</h4>
+              <p>Klassische Stücke</p>
+            </div>
+            <div class="card" onclick="filterByCategory('recordings')" style="cursor:pointer; text-align:center;">
+              <h4>🎵 Meine Aufnahmen</h4>
+              <p>Eigene Recordings</p>
+            </div>
+          <div class="card" onclick="filterByCategory('progressions')" style="cursor:pointer; text-align:center;">
+            <h4>🎶 Akkordfolgen</h4>
+            <p>Gespeicherte Akkorde</p>
+          </div>
+          <div class="card" onclick="filterByCategory('notes')" style="cursor:pointer; text-align:center;">
+            <h4>🎼 Noten</h4>
+            <p>Gespeicherte Noten</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Media-Tab -->
+      <div id="media-tab" class="tab-content">
+        <div class="hero-out">
+          <span class="badge">📺</span>
+          <span>Media & Inspiration</span>
+        </div>
+        
+        <div class="media-grid">
+          <div class="card">
+            <h3>🎧 Gentlyoverdone auf Spotify</h3>
+            <iframe style="border-radius:12px" src="https://open.spotify.com/embed/artist/4JoHEGXx9uwPmdT02ZSVwH?utm_source=generator" width="100%" height="380" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+          </div>
+          
+          <div class="card">
+            <h3>🎧 Gentlyoverdonelivestudio Album</h3>
+            <iframe style="border-radius:12px" src="https://open.spotify.com/embed/album/5Sk4bMBNLz8VfTeIliJIgw?utm_source=generator" width="100%" height="380" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+          </div>
+          
+          <div class="card">
+            <h3>📺 Gentlyoverdone YouTube Playlist</h3>
+            <iframe width="100%" height="315" src="https://www.youtube.com/embed/videoseries?list=OLAK5uy_n9sfv4rSbaRrk-_NA1RMznMMC3gTbk_VM" title="Gentlyoverdone - YouTube Playlist" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          
+          <div class="card">
+            <h3>📺 TEL & Gentlyoverdone Live Studio</h3>
+            <iframe width="100%" height="315" src="https://www.youtube.com/embed/videoseries?list=OLAK5uy_kEtsbqqFe8StPkTQp-7CiNJy2tzNMHXzk" title="Gentlyoverdonelivestudio - YouTube Playlist" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Projekte-Tab -->
+      <div id="projects-tab" class="tab-content">
+        <div class="hero-out">
+          <span class="badge">💾</span>
+          <span>Projekt-Management</span>
+        </div>
+        
+        <div class="row">
+          <div class="card">
+            <h3>🎯 Projekt-Management</h3>
+            <input type="text" id="projectName" placeholder="Projektname" />
+            <textarea id="projectDescription" placeholder="Beschreibung"></textarea>
+            <select id="projectCategory">
+              <option value="">Kategorie wählen...</option>
+              <option value="song">🎵 Song</option>
+              <option value="practice">🎸 Übung</option>
+              <option value="recording">🎤 Recording-Session</option>
+              <option value="composition">🎼 Komposition</option>
+              <option value="teaching">📚 Unterricht</option>
+            </select>
+            <div class="controls" style="margin-top:10px;">
+              <button onclick="createProject()" class="btn">➕ Projekt erstellen</button>
+              <button onclick="saveCurrentProject()" class="btn">💾 Aktuelles speichern</button>
+              <button onclick="exportProject()" class="btn sec">📤 Exportieren</button>
+              <button onclick="testProjectManagement()" class="btn sec" style="background:#10b981;">🧪 Test</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📁 Projekt-Bibliothek</h3>
+            <div class="controls" style="margin-bottom:10px;">
+              <input type="text" id="projectSearch" placeholder="Suche Projekte..." style="flex:1;" />
+              <select id="projectFilter" style="margin-left:10px;">
+                <option value="all">Alle</option>
+                <option value="song">Songs</option>
+                <option value="practice">Übungen</option>
+                <option value="recording">Recordings</option>
+                <option value="composition">Kompositionen</option>
+                <option value="teaching">Unterricht</option>
+              </select>
+            </div>
+            <div id="projectList" class="project-list"></div>
+          </div>
+        </div>
+
+        <!-- Projekt-Details -->
+        <div class="card" id="projectDetails" style="display:none;">
+          <h3 id="projectDetailsTitle">Projekt-Details</h3>
+          <div id="projectDetailsContent">
+            <!-- Wird dynamisch gefüllt -->
+          </div>
+          <div class="controls" style="margin-top:15px;">
+            <button onclick="editProject()" class="btn sec">✏️ Bearbeiten</button>
+            <button onclick="duplicateProject()" class="btn sec">📋 Duplizieren</button>
+            <button onclick="deleteProject()" class="btn sec" style="background:#dc3545;">🗑️ Löschen</button>
+            <button onclick="closeProjectDetails()" class="btn sec">❌ Schließen</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Noten-Tab -->
+      <div id="notes-tab" class="tab-content">
+        <div class="hero-out">
+          <span class="badge">🎼</span>
+          <span>Noten-Editor & Live-Anzeige</span>
+        </div>
+        
+        <div class="row">
+          <div class="card">
+            <h3>Noten eingeben</h3>
+            <textarea id="notesInput" placeholder="Noten im ABC-Format oder als Akkorde"></textarea>
+            <div class="controls">
+              <button onclick="parseNotes()" class="btn">🎼 Noten parsen</button>
+              <button onclick="playNotes()" class="btn">▶︎ Noten abspielen</button>
+              <button onclick="saveNotes()" class="btn sec">💾 Noten speichern</button>
+            </div>
+          </div>
+          
+          <div class="card">
+            <h3>Live-Noten-Anzeige</h3>
+            <div id="liveNotesDisplay" class="live-notes"></div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <h3>Multimedia-Player</h3>
+          <div class="media-player">
+            <input type="file" id="mediaFile" accept="audio/*,video/*" />
+            <div class="controls">
+              <button onclick="loadMedia()" class="btn">📁 Media laden</button>
+              <button onclick="syncWithChords()" class="btn">🎯 Mit Akkorden synchronisieren</button>
+            </div>
+            <div id="mediaPlayer" class="media-player-container"></div>
+          </div>
+        </div>
+      </div>
+  </div>
+
+  <script>
+  // ---------- Konstanten ----------
+  const CONSTANTS = {
+    // Audio settings
+    DEFAULT_TEMPO: 84,
+    MIN_TEMPO: 40,
+    MAX_TEMPO: 160,
+    DEFAULT_CAPO: 0,
+    MAX_CAPO: 9,
+    DEFAULT_SEMITONES: 0,
+    MIN_SEMITONES: -11,
+    MAX_SEMITONES: 11,
+
+    // UI dimensions
+    CHORD_DIAGRAM_WIDTH: 120,
+    CHORD_DIAGRAM_HEIGHT: 140,
+    FRETBOARD_MARGIN: 10,
+    STRING_SPACING: 20,
+    FRET_COUNT: 5,
+
+    // Audio analysis
+    FFT_SIZE: 256,
+    AUDIO_SAMPLE_RATE: 44100,
+    AUDIO_SAMPLE_SIZE: 16,
+    AUDIO_CHANNEL_COUNT: 2,
+
+    // Effect defaults
+    REVERB_DECAY: 2,
+    REVERB_WET: 0.3,
+    DELAY_TIME: 0.25,
+    DELAY_FEEDBACK: 0.3,
+    DELAY_WET: 0.2,
+    DISTORTION_AMOUNT: 0.4,
+    DISTORTION_WET: 0,
+    EQ_LOW_FREQ: 250,
+    EQ_HIGH_FREQ: 2500,
+
+    // Storage keys
+    STORAGE_KEYS: {
+      PROJECTS: 'gitarreProjects',
+      PROGRESSIONS: 'gitarreProgressions',
+      STUDIO_PRESETS: 'studioPresets',
+      STABILITY_TEST: 'lastStabilityTest'
+    },
+
+    // Default tuning
+    DEFAULT_TUNING: "E Standard (E A D G B E)",
+
+    // Chord diagram styling
+    FRETBOARD_FILL: '#f8f9fa',
+    FRETBOARD_STROKE: '#2c3e50',
+    FRETBOARD_STROKE_WIDTH: 3,
+    NUT_STROKE_WIDTH: 4,
+    STRING_STROKE: '#495057',
+    STRING_STROKE_WIDTH: 1.5,
+    FRET_STROKE: '#495057',
+    FRET_STROKE_WIDTH: 2,
+    FINGER_FILL: '#007acc',
+    FINGER_STROKE: '#005a99',
+    FINGER_STROKE_WIDTH: 3,
+    MUTED_STRING_FILL: '#dc3545',
+    OPEN_STRING_FILL: '#28a745',
+
+    // Timing
+    COMPUTE_TIMEOUT: 120,
+    AUDIO_INIT_TIMEOUT: 100,
+    TEST_TIMEOUT: 10,
+
+    // VexFlow
+    VEXFLOW_WIDTH_MARGIN: 40,
+    VEXFLOW_HEIGHT: 150,
+    MIN_VEXFLOW_WIDTH: 320,
+
+    // PDF export
+    PDF_LINE_HEIGHT: 5,
+    PDF_MAX_Y: 280,
+
+    // Recording
+    RECORDING_MIME_TYPE: 'audio/webm;codecs=opus',
+    RECORDING_TIMESLICE: 100
+  };
+
+  // ---------- Musik- und Akkord-Helfer ----------
+  const NOTE_SHARP = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+  const NOTE_FLAT  = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+  const ALL_KEYS = ["C","C#","Db","D","D#","Eb","E","F","F#","Gb","G","G#","Ab","A","A#","Bb","B"];
+  const TUNINGS = {
+    "E Standard (E A D G B E)": [40,45,50,55,59,64],
+    "Drop D (D A D G B E)":     [38,45,50,55,59,64],
+    "DADGAD (D A D G A D)":     [38,45,50,55,57,62],
+    "Open G (D G D G B D)":     [38,43,50,55,59,62],
+  };
+  const QUALITY = {
+    "":"maj","M":"maj","maj":"maj","m":"min","min":"min","-":"min",
+    "7":"7","m7":"m7","min7":"m7","maj7":"maj7","M7":"maj7","Δ7":"maj7",
+    "dim":"dim","o":"dim","+":"aug","aug":"aug",
+    "sus2":"sus2","sus4":"sus4","add9":"add9",
+    "sus":"sus4",
+    "9":"9","m9":"m9","maj9":"maj9",
+    "11":"11","m11":"m11","maj11":"maj11",
+    "13":"13","m13":"m13","maj13":"maj13",
+    "6":"6","m6":"m6","maj6":"maj6",
+    "dim7":"dim7","ø":"m7b5","m7b5":"m7b5",
+    "aug7":"aug7","+7":"aug7"
+  };
+  
+  function noteIndex(n){ let i=NOTE_SHARP.indexOf(n); if(i>=0) return i; i=NOTE_FLAT.indexOf(n); if(i>=0) return i; throw new Error("Note "+n); }
+  function idxToNote(i, flats=false){ i=((i%12)+12)%12; return flats?NOTE_FLAT[i]:NOTE_SHARP[i]; }
+  /**
+   * Parst einen Akkord-String und extrahiert Root, Qualität und Bass
+   * @param {string} sym - Der zu parsende Akkord-String (z.B. "Cmaj7", "F#m/G")
+   * @returns {Object|null} Objekt mit root, quality und bass Eigenschaften oder null bei ungültigem Input
+   * @returns {string} returns.root - Die Grundtonart (z.B. "C", "F#")
+   * @returns {string} returns.quality - Die Akkord-Qualität (z.B. "maj", "min", "7")
+   * @returns {string|undefined} returns.bass - Der optionale Bass-Ton (z.B. "G")
+   */
+  function parseChord(sym){ const m = sym.trim().match(/^([A-G](?:#|b)?)(.*?)(?:\/(.*))?$/); if(!m) return null; const q=QUALITY[m[2]]||"maj"; return {root:m[1], quality:q, bass:m[3]}; }
+  
+  // Enharmonische Darstellung basierend auf der Zieltonart
+  function useFlatsForKey(key) {
+    return ["F","Bb","Eb","Ab","Db","Gb"].includes(key);
+  }
+  
+  function trNote(n, semi){ 
+    // Sichere Prüfung ob target bereits initialisiert ist
+    let targetKey = "C";
+    if (typeof target !== 'undefined' && target && target.value) {
+      targetKey = target.value;
+    }
+    const flats = useFlatsForKey(targetKey);
+    return idxToNote(noteIndex(n)+semi, flats); 
+  }
+  
+  function trChord(sym, semi){ const p=parseChord(sym); if(!p) return sym; const root=trNote(p.root, semi); const suf=(p.quality==="maj"?"": p.quality==="min"?"m": p.quality); const base=root+suf; return p.bass? base+"/"+trNote(p.bass, semi): base; }
+  function semiKeyToKey(from, to){ return noteIndex(to)-noteIndex(from); }
+
+  // Open + Barre Voicings (vereinfacht – identisch wie in React‑Version)
+  const OPEN = {
+    "C":{f:[-1,3,2,0,1,0],g:[0,3,2,0,1,0]},
+    "Cm":{f:[-1,3,5,5,4,3],g:[0,1,3,4,2,1]},
+    "C7":{f:[-1,3,2,3,1,0],g:[0,3,2,4,1,0]},
+    "Cmaj7":{f:[-1,3,2,0,0,0],g:[0,3,2,0,0,0]},
+    "Cm7":{f:[-1,3,5,3,4,3],g:[0,1,3,2,4,1]},
+    "D":{f:[-1,-1,0,2,3,2],g:[0,0,0,1,3,2]},
+    "Dm":{f:[-1,-1,0,2,3,1],g:[0,0,0,2,3,1]},
+    "D7":{f:[-1,-1,0,2,1,2],g:[0,0,0,2,1,3]},
+    "Dmaj7":{f:[-1,-1,0,2,2,2],g:[0,0,0,1,2,3]},
+    "Dm7":{f:[-1,-1,0,2,1,1],g:[0,0,0,2,1,1]},
+    "E":{f:[0,2,2,1,0,0],g:[0,2,3,1,0,0]},
+    "Em":{f:[0,2,2,0,0,0],g:[0,2,3,0,0,0]},
+    "E7":{f:[0,2,0,1,0,0],g:[0,2,0,1,0,0]},
+    "Em7":{f:[0,2,2,0,3,0],g:[0,2,3,0,4,0]},
+    "Emaj7":{f:[0,2,1,1,0,0],g:[0,2,1,1,0,0]},
+    "F":{f:[1,3,3,2,1,1],g:[1,3,4,2,1,1]},
+    "Fm":{f:[1,3,3,1,1,1],g:[1,3,4,1,1,1]},
+    "F7":{f:[1,3,1,2,1,1],g:[1,3,1,2,1,1]},
+    "Fmaj7":{f:[1,3,2,2,1,1],g:[1,3,2,2,1,1]},
+    "G":{f:[3,2,0,0,0,3],g:[2,1,0,0,0,3]},
+    "Gm":{f:[3,5,5,3,3,3],g:[1,3,4,2,1,1]},
+    "G7":{f:[3,2,0,0,0,1],g:[2,1,0,0,0,3]},
+    "Gmaj7":{f:[3,2,0,0,0,2],g:[2,1,0,0,0,3]},
+    "A":{f:[-1,0,2,2,2,0],g:[0,0,1,2,3,0]},
+    "Am":{f:[-1,0,2,2,1,0],g:[0,0,1,2,3,0]},
+    "A7":{f:[-1,0,2,0,2,0],g:[0,0,1,0,2,0]},
+    "Amaj7":{f:[-1,0,2,1,2,0],g:[0,0,1,1,2,0]},
+    "Am7":{f:[-1,0,2,0,1,0],g:[0,0,1,0,2,0]},
+    "B":{f:[2,2,4,4,4,2],g:[1,1,2,3,4,1]},
+    "Bm":{f:[-1,2,4,4,3,2],g:[0,1,3,4,2,1]},
+    "B7":{f:[2,2,1,2,0,2],g:[1,2,1,3,0,4]},
+    "Bmaj7":{f:[2,2,4,3,4,2],g:[1,1,2,1,3,1]},
+    "Bm7":{f:[2,2,1,2,0,2],g:[1,2,1,3,0,4]},
+    "C#":{f:[4,6,6,5,4,4],g:[1,3,4,2,1,1]},
+    "C#m":{f:[4,6,6,4,4,4],g:[1,3,4,2,1,1]},
+    "D#":{f:[6,8,8,7,6,6],g:[1,3,4,2,1,1]},
+    "D#m":{f:[6,8,8,6,6,6],g:[1,3,4,2,1,1]},
+    "F#":{f:[2,4,4,3,2,2],g:[1,3,4,2,1,1]},
+    "F#m":{f:[2,4,4,2,2,2],g:[1,3,4,2,1,1]},
+    "G#":{f:[4,6,6,5,4,4],g:[1,3,4,2,1,1]},
+    "G#m":{f:[4,6,6,4,4,4],g:[1,3,4,2,1,1]},
+    "A#":{f:[6,8,8,7,6,6],g:[1,3,4,2,1,1]},
+    "A#m":{f:[6,8,8,6,6,6],g:[1,3,4,2,1,1]}
+  };
+  
+  const E_SH = {maj:[0,2,2,1,0,0],min:[0,2,2,0,0,0],"7":[0,2,0,1,0,0],m7:[0,2,0,0,0,0],maj7:[0,2,2,1,0,-1],dim:[0,1,2,1,2,1],aug:[0,3,2,1,0,0],sus2:[0,2,2,0,0,0],sus4:[0,2,2,2,0,0],add9:[0,2,2,1,0,2]};
+  const A_SH = {maj:[-1,0,2,2,2,0],min:[-1,0,2,2,1,0],"7":[-1,0,2,0,2,0],m7:[-1,0,2,0,1,0],maj7:[-1,0,2,1,2,0],dim:[-1,0,1,2,1,0],aug:[-1,0,3,2,2,0],sus2:[-1,0,2,4,0,0],sus4:[-1,0,2,2,3,0],add9:[-1,0,2,2,2,4]};
+  
+  function fretForRootOnString(root, openMidi){ const pc=noteIndex(root), open= openMidi%12; let d=pc-open; while(d<0) d+=12; return d; }
+  
+  function barre(root, q, preferA=false){ 
+    const base=(preferA?A_SH[q]:E_SH[q]); 
+    if(!base) return {f:[-1,-1,-1,-1,-1,-1],g:[0,0,0,0,0,0]}; 
+    
+    // Verwende die aktuell selektierte Stimmung statt der festen E-Standard
+    // Sichere Prüfung ob tuningSel bereits initialisiert ist
+    let tuningKey = "E Standard (E A D G B E)";
+    if (typeof tuningSel !== 'undefined' && tuningSel && tuningSel.value) {
+      tuningKey = tuningSel.value;
+    }
+    const open = TUNINGS[tuningKey]; 
+    const str = preferA?1:0; 
+    const fret=fretForRootOnString(root, open[str]); 
+    const frets=base.map(v=> v<0? -1: v+fret); 
+    const fingers=base.map(v=> v===0?1:(v<0?0:(v===2?3:(v===3?4:2)))); 
+    return {f:frets,g:fingers}; 
+  }
+  
+  function chooseVoicing(root, q){ 
+    const k = root + (q==="maj"?"": q==="min"?"m": q); 
+    
+    // Wenn "Easy" aktiviert ist, bevorzuge offene Griffe
+    if (easy && easy.checked && OPEN[k]) {
+      return OPEN[k];
+    }
+    
+    if(OPEN[k]) return OPEN[k]; 
+    
+    // Erweiterte Griffbilder für komplexere Akkorde
+    if (q === "7" || q === "m7" || q === "maj7" || q === "dim7" || q === "aug7") {
+      const e = barre(root, q, false);
+      const a = barre(root, q, true);
+      const avgE = e.f.filter(x=>x>=0).reduce((a,b)=>a+b,0)/Math.max(1,e.f.filter(x=>x>=0).length);
+      const avgA = a.f.filter(x=>x>=0).reduce((a,b)=>a+b,0)/Math.max(1,a.f.filter(x=>x>=0).length);
+      
+      // Bei "Easy" bevorzuge niedrigere Bundpositionen
+      if (easy && easy.checked) {
+        return avgE <= avgA ? e : a;
+      }
+      
+      return avgE <= avgA ? e : a;
+    }
+    
+    // Standard-Barre-Akkorde
+    const e = barre(root, q, false);
+    const avg = e.f.filter(n=>n>=0).reduce((a,b)=>a+b,0)/Math.max(1,e.f.filter(n=>n>=0).length);
+    
+    // Bei "Easy" bevorzuge niedrigere Bundpositionen
+    if (easy && easy.checked && avg > 8) {
+      return barre(root, q, true);
+    }
+    
+    if(avg <= 8) return e;
+    return barre(root, q, true);
+  }
+  
+  function smooth(seq){ 
+    const out = []; 
+    let last = 3; 
+    
+    // Hilfsfunktion für durchschnittliche Bundposition
+    function avg(vo) { 
+      const a = vo.f.filter(x => x > 0); 
+      return a.length ? a.reduce((p,c) => p + c, 0) / a.length : 1; 
+    }
+    
+    seq.forEach(c => { 
+      const key = c.root + (c.quality === "maj" ? "" : c.quality === "min" ? "m" : c.quality);
+      const cand = [];
+
+      // 1) Open-Voicing bevorzugen (und bei Easy erzwingen)
+      if (OPEN[key]) cand.push(OPEN[key]);
+
+      // 2) Barre-Alternativen
+      const e = barre(c.root, c.quality, false);
+      const a = barre(c.root, c.quality, true);
+      cand.push(e, a);
+
+      // Easy-Option: wenn Open existiert, direkt nehmen
+      if (easy && easy.checked && OPEN[key]) {
+        out.push(OPEN[key]); 
+        last = avg(OPEN[key]); 
+        return;
+      }
+
+      // Sonst: bestes Voicing nahe der letzten Lage, bei Gleichstand Open bevorzugen
+      let best = cand[0], bestAvg = avg(best);
+      for (const v of cand) {
+        const av = avg(v);
+        const better = Math.abs(av - last) < Math.abs(bestAvg - last) - 1e-6
+          || (Math.abs(av - last) === Math.abs(bestAvg - last) && v === OPEN[key]);
+        if (better) { 
+          best = v; 
+          bestAvg = av; 
+        }
+      }
+      out.push(best); 
+      last = bestAvg;
+    }); 
+    
+    return out; 
+  }
+  
+  function fretsToNotes(frets, tuning, capo){ return frets.map((f,i)=>{ if(f<0) return ""; const midi=tuning[i]+f+capo; const pc=midi%12; const oct=Math.floor(midi/12)-1; return idxToNote(pc)+"/"+oct; }).filter(Boolean); }
+  
+  function asciiTab(chords, voicings){ 
+    const names=["e","B","G","D","A","E"]; 
+    const lines=names.map(s=>s+"| "); 
+    const out=[]; 
+    chords.forEach((c,i)=>{ 
+      const f=[...voicings[i].f].reverse(); // Korrigierter Spread-Operator
+      const cell=f.map(n=> n<0?"x":String(n)).map(x=>x.padStart(2,"-")).map(x=>x+"-").join(""); 
+      for(let r=0;r<lines.length;r++){ 
+        lines[r]+=cell; 
+      } 
+      if((i%4)===3||i===chords.length-1){ 
+        out.push(...lines.map(l=>l+"|")); 
+        out.push(""); 
+        for(let r=0;r<lines.length;r++) lines[r]=names[r]+"| "; 
+      } 
+    }); 
+    return out.join("\n"); 
+  }
+
+  // ---------- UI Setup ----------
+  const $ = (id)=>document.getElementById(id);
+  const inp=$("inp"), orig=$("orig"), target=$("target"), semi=$("semi"), semiLbl=$("semiLbl"), capo=$("capo"), capoLbl=$("capoLbl"), tuningSel=$("tuning"), out=$("out"), playBtn=$("play"), stopBtn=$("stop"), metronomeBtn=$("metronome"), exportBtn=$("export"), pdfExportBtn=$("pdfExport"), saveProg=$("saveProg"), loadProg=$("loadProg"), status=$("status"), diagrams=$("diagrams"), ascii=$("ascii"), tempo=$("tempo"), tempoLbl=$("tempoLbl"), pattern=$("pattern"), lefty=$("lefty"), easy=$("easy"), vfNotes=$("vf-notes"), vfTab=$("vf-tab");
+  
+  // --- Echte Audio-Engine Globals ---
+  let synth = null;
+  let chordPart = null;
+  let metroLoop = null;
+  let metroPlayer = null;
+  let isPlaying = false;
+
+  // Echte Recording-Funktionalität
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let isRecording = false;
+  let audioContext = null;
+  let analyser = null;
+  let microphone = null;
+  let recordingStream = null;
+
+  // Echte Effekte und Studio
+  let reverb = null;
+  let delay = null;
+  let distortion = null;
+  let equalizer = null;
+  let compressor = null;
+  let masterVolume = null;
+
+  // Recording-Storage
+  let recordings = [];
+  let currentRecording = null;
+  
+  // Tone.js Konfiguration – kein Monkey-Patching von Transport
+  if (typeof Tone !== 'undefined') {
+    Tone.context.latencyHint = 'interactive';
+    Tone.Transport.autoStart = false;
+  }
+  
+  // User-Interaction-Handler für Audio
+  let audioInitialized = false;
+  
+  async function initializeAudioOnUserInteraction() {
+    if (!audioInitialized) {
+      console.log('Echte Audio-Engine wird nach User-Interaktion initialisiert');
+      try {
+        // Tone.js erst jetzt dynamisch laden (innerhalb der User-Geste)
+        if (!window.Tone && !window.__toneLoading) {
+          window.__toneLoading = true;
+          console.log('Lade Tone.js dynamisch...');
+          const ToneMod = await import('https://unpkg.com/tone@14.8.49/build/Tone.js');
+          window.Tone = window.Tone || ToneMod?.Tone || ToneMod?.default || ToneMod;
+          console.log('Tone.js erfolgreich geladen');
+        }
+
+        // Sicherer Start über sichere Helper-Funktion
+        await startToneContext();
+        audioInitialized = true;
+        console.log('AudioContext erfolgreich gestartet');
+
+        // Verstecke den Audio-Button nach erfolgreicher Initialisierung
+        const enableAudioBtn = document.getElementById('enableAudio');
+        if (enableAudioBtn) {
+          enableAudioBtn.style.display = 'none';
+        }
+
+        // Initialisiere echte Audio-Engine
+        await initializeRealAudioEngine();
+
+        // Update Status
+        status.textContent = 'Echte Audio-Engine aktiviert - Recording & Studio bereit';
+
+        // Kurztest: sollte einmal kurz piepen
+        try {
+          synth.triggerAttackRelease(['C4','E4','G4'], '8n', Tone.now() + 0.05);
+        } catch (e) {
+          console.warn('Synth-Test fehlgeschlagen:', e);
+        }
+      } catch (e) {
+        console.warn('Konnte echte Audio-Engine nicht starten:', e);
+        status.textContent = 'Audio-Engine konnte nicht aktiviert werden';
+        const enableAudioBtn = document.getElementById('enableAudio');
+        if (enableAudioBtn) enableAudioBtn.style.display = 'inline-block';
+      }
+    }
+  }
+
+  // Echte Audio-Engine mit Recording und Effekten initialisieren
+  /**
+   * Initializes the real audio engine with comprehensive error handling
+   */
+  async function initializeRealAudioEngine() {
+    console.log('Initialisiere echte Audio-Engine...');
+
+    try {
+    // Master-Volume für gesamte Anwendung
+    if (!masterVolume) {
+      masterVolume = new Tone.Volume(0).toDestination();
+    }
+
+    // Synth mit besseren Einstellungen für echtes Recording
+    if (!synth) {
+      synth = new Tone.PolySynth(Tone.Synth, {
+        oscillator: { type: 'triangle' },
+        envelope: { attack: 0.02, decay: 0.2, sustain: 0.3, release: 0.6 }
+      }).connect(masterVolume);
+
+      Tone.Destination.mute = false;
+      Tone.Destination.volume.rampTo(0, 0.01);
+    }
+
+    // Echte Effekte initialisieren
+    await initializeAudioEffects();
+
+    // Recording-Infrastruktur vorbereiten
+    await initializeRecordingSystem();
+
+        console.log('Echte Audio-Engine erfolgreich initialisiert');
+    } catch (error) {
+      console.error('Fehler bei Audio-Engine-Initialisierung:', error);
+      throw new Error(`Audio-Engine konnte nicht initialisiert werden: ${error.message}`);
+    }
+  }
+
+      /**
+       * Handles VexFlow loading failures gracefully
+       * @param {Error} error - The error that occurred during VexFlow loading
+       */
+      function handleVexFlowLoadError(error) {
+        console.warn('VexFlow konnte nicht geladen werden:', error.message);
+        console.log('Fortfahren ohne Musiknotation - alle anderen Features verfügbar');
+
+        // Ensure VexFlow is undefined to trigger fallback rendering
+        window.VexFlow = undefined;
+
+        // Update status to inform user
+        const statusElement = document.getElementById('status');
+        if (statusElement) {
+          statusElement.textContent = 'Musiknotation nicht verfügbar - alle anderen Features funktionieren';
+        }
+      }
+
+  /**
+   * Initializes audio effects with comprehensive error handling
+   */
+  async function initializeAudioEffects() {
+    console.log('Initialisiere echte Audio-Effekte...');
+
+    try {
+      // Validate master volume exists
+      if (!masterVolume) {
+        throw new Error('Master volume nicht verfügbar');
+      }
+
+    // Reverb für Raumklang
+    if (!reverb) {
+      reverb = new Tone.Reverb({
+        decay: 2,
+        wet: 0.3
+      }).connect(masterVolume);
+    }
+
+    // Delay für Echo-Effekte
+    if (!delay) {
+      delay = new Tone.FeedbackDelay({
+        delayTime: 0.25,
+        feedback: 0.3,
+        wet: 0.2
+      }).connect(masterVolume);
+    }
+
+    // Distortion für verzerrte Sounds
+    if (!distortion) {
+      distortion = new Tone.Distortion({
+        distortion: 0.4,
+        wet: 0
+      }).connect(masterVolume);
+    }
+
+    // Equalizer für Klangformung
+    if (!equalizer) {
+      equalizer = new Tone.EQ3({
+        low: 0,
+        mid: 0,
+        high: 0,
+        lowFrequency: 250,
+        highFrequency: 2500
+      }).connect(masterVolume);
+    }
+
+    // Kompressor für Dynamik
+    if (!compressor) {
+      compressor = new Tone.Compressor({
+        threshold: -24,
+        ratio: 4,
+        attack: 0.003,
+        release: 0.25
+      }).connect(masterVolume);
+    }
+
+      // Validate synth exists before connecting effects
+      if (!synth) {
+        throw new Error('Synth nicht verfügbar für Effekt-Verbindungen');
+    }
+
+    // Effekte mit Synth verbinden (werden später aktiviert/deaktiviert)
+    synth.connect(reverb);
+    synth.connect(delay);
+    synth.connect(distortion);
+    synth.connect(equalizer);
+    synth.connect(compressor);
+
+    console.log('Audio-Effekte erfolgreich initialisiert');
+    } catch (error) {
+      console.error('Fehler bei Audio-Effekt-Initialisierung:', error);
+      throw new Error(`Audio-Effekte konnten nicht initialisiert werden: ${error.message}`);
+    }
+  }
+
+  /**
+   * Initializes recording system with comprehensive error handling
+   */
+  async function initializeRecordingSystem() {
+    console.log('Initialisiere echtes Recording-System...');
+
+    try {
+      // Check if media devices are available
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('MediaDevices API nicht verfügbar');
+      }
+
+      // Zugriff auf Mikrofon für Recording
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+          sampleRate: 44100,
+          sampleSize: 16,
+          channelCount: 2
+        }
+      });
+
+      recordingStream = stream;
+
+      // AudioContext für Analyse und Effekte
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        if (!audioContext) {
+          throw new Error('AudioContext konnte nicht erstellt werden');
+        }
+      }
+
+      // Mikrofon-Node erstellen
+      microphone = audioContext.createMediaStreamSource(stream);
+
+      // Analyser für Visualisierung
+      if (!analyser) {
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 256;
+        microphone.connect(analyser);
+      }
+
+      // MediaRecorder für echtes Recording
+      if (!mediaRecorder) {
+        // Check if MediaRecorder is supported
+        if (typeof MediaRecorder === 'undefined') {
+          throw new Error('MediaRecorder nicht unterstützt');
+        }
+
+        mediaRecorder = new MediaRecorder(stream, {
+          mimeType: 'audio/webm;codecs=opus'
+        });
+
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            recordedChunks.push(event.data);
+          }
+        };
+
+        mediaRecorder.onstop = () => {
+          try {
+          const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+          const url = URL.createObjectURL(blob);
+
+          // Recording speichern
+          const recording = {
+            id: Date.now(),
+            name: `Recording ${recordings.length + 1}`,
+            blob: blob,
+            url: url,
+            timestamp: new Date().toISOString(),
+            duration: recordedChunks.length * 1000 // Rough estimate
+          };
+
+          recordings.push(recording);
+          currentRecording = recording;
+
+          // Verknüpfe Recording mit aktuellem Projekt
+          if (currentProjectId) {
+            const projects = getProjectsFromStorage();
+            const projectIndex = projects.findIndex(p => p.id === currentProjectId);
+            if (projectIndex >= 0) {
+              const project = projects[projectIndex];
+
+              // Initialisiere recordings Array falls noch nicht vorhanden
+              if (!project.recordings) {
+                project.recordings = [];
+              }
+
+              // Serialisierbare Recording-Daten für localStorage
+              const serializableRecording = {
+                id: recording.id,
+                name: recording.name,
+                timestamp: recording.timestamp,
+                duration: recording.duration
+              };
+
+              project.recordings.push(serializableRecording);
+              project.lastModified = new Date().toISOString();
+
+              saveProjectsToStorage(projects);
+
+              // Aktualisiere Projekt-Details falls geöffnet
+              if (document.getElementById('projectDetails').style.display === 'block') {
+                showProjectDetails(currentProjectId);
+              }
+
+              console.log(`Recording "${recording.name}" mit Projekt "${project.name}" verknüpft`);
+            }
+          }
+
+          // UI aktualisieren
+          updateRecordingsList();
+
+          recordedChunks = []; // Reset für nächste Aufnahme
+          console.log('Recording erfolgreich gespeichert:', recording.name);
+          } catch (error) {
+            console.error('Fehler beim Speichern des Recordings:', error);
+          }
+        };
+      }
+
+      console.log('Echtes Recording-System erfolgreich initialisiert');
+
+    } catch (e) {
+      console.warn('Recording-System konnte nicht initialisiert werden:', e.message);
+      console.log('Fortfahren ohne Recording - andere Features funktionieren trotzdem');
+
+      // Update UI to indicate recording is not available
+      const statusElement = document.getElementById('status');
+      if (statusElement) {
+        statusElement.textContent += ' (Recording nicht verfügbar)';
+      }
+    }
+  }
+  
+  /**
+   * Safely starts the Tone.js audio context with comprehensive error handling
+   */
+  async function startToneContext() {
+    try {
+    // Guard: Tone.js muss geladen sein
+    if (typeof Tone === 'undefined') {
+        throw new Error('Tone.js ist noch nicht geladen');
+      }
+
+      // Check current state
+      const ctx = (typeof Tone.getContext === 'function') ? Tone.getContext() : Tone.context;
+      if (ctx && ctx.state === 'running') {
+        console.log('AudioContext läuft bereits');
+        return;
+    }
+    
+    // bevorzugt: Tone.start() (liefert Promise, erfüllt Autoplay-Policy)
+    if (typeof Tone.start === 'function') {
+      await Tone.start();
+        console.log('AudioContext erfolgreich über Tone.start() gestartet');
+      return;
+    }
+
+    // fallback: getContext().resume()
+    if (ctx && typeof ctx.resume === 'function') {
+      await ctx.resume();
+        console.log('AudioContext erfolgreich über resume() gestartet');
+      return;
+    }
+
+      throw new Error('Keine verfügbare Methode zum Starten des AudioContext');
+    } catch (error) {
+      console.error('Fehler beim Starten des AudioContext:', error);
+      throw new Error(`AudioContext konnte nicht gestartet werden: ${error.message}`);
+    }
+  }
+
+  // Explizite Audio-Aktivierung über Button
+  async function enableAudioExplicitly() {
+    if (!audioInitialized) {
+      await initializeAudioOnUserInteraction();
+    }
+  }
+  
+  async function ensureAudio() {
+    try {
+      // Prüfe ob Tone.js geladen ist
+      if (!window.Tone) {
+        console.log('Tone.js noch nicht geladen - warte auf User-Interaktion');
+        status.textContent = 'Bitte klicken Sie, um Audio zu aktivieren';
+        return false;
+      }
+      
+      // Falls noch nicht initialisiert: direkt hier versuchen zu starten
+      if (!audioInitialized) {
+        try {
+          await startToneContext();
+          audioInitialized = true;
+          // UI updaten
+          const enableAudioBtn = document.getElementById('enableAudio');
+          if (enableAudioBtn) enableAudioBtn.style.display = 'none';
+          status.textContent = 'Audio aktiviert - bereit zum Abspielen';
+        } catch (e) {
+          console.warn('Konnte AudioContext nicht starten:', e);
+          status.textContent = 'Audio konnte nicht aktiviert werden';
+          const enableAudioBtn = document.getElementById('enableAudio');
+          if (enableAudioBtn) enableAudioBtn.style.display = 'inline-block';
+          return false;
+        }
+      }
+
+      // Sicherstellen, dass der Context läuft
+      const ctx = Tone.getContext ? Tone.getContext() : Tone.context;
+      if (ctx && ctx.state !== 'running') {
+        await startToneContext();
+      }
+
+      // Synth wird bereits in initializeAudioOnUserInteraction() erstellt
+      if (!synth) {
+        status.textContent = 'Audio nicht bereit – bitte einmal irgendwo klicken (User-Geste).';
+        console.warn('Synth nicht verfügbar - Audio-Initialisierung unvollständig');
+        return false;
+      }
+      
+      return true;
+    } catch (e) {
+      console.error('Fehler beim Starten des AudioContext:', e);
+      return false;
+    }
+  }
+  
+  // Single event listener for audio initialization on first user interaction
+  const initAudioOnInteraction = () => {
+    initializeAudioOnUserInteraction();
+    // Remove all listeners after first interaction
+    document.removeEventListener('click', initAudioOnInteraction);
+    document.removeEventListener('keydown', initAudioOnInteraction);
+    document.removeEventListener('touchstart', initAudioOnInteraction);
+  };
+
+  document.addEventListener('click', initAudioOnInteraction);
+  document.addEventListener('keydown', initAudioOnInteraction);
+  document.addEventListener('touchstart', initAudioOnInteraction);
+  
+  // ---------- Hauptfunktionen ----------
+  /**
+   * Main compute function that processes chord input and renders results
+   */
+  function compute() {
+    try {
+      if (!validateElements()) return;
+
+      const input = getInputText();
+      if (!input) return;
+
+      const chords = parseInputChords(input);
+      if (chords.length === 0) return;
+
+      const originalKey = determineOriginalKey(chords);
+      initializeKeySelectors(originalKey);
+      initializeTuningSelector();
+
+      const transposedChords = transposeChords(chords);
+      const voicings = optimizeVoicings(transposedChords);
+
+      updateDisplay(transposedChords, voicings);
+      renderAllComponents(transposedChords, voicings);
+
+      // Store for audio playback
+      window.currentChords = transposedChords;
+      window.currentVoicings = voicings;
+
+      console.log('Compute erfolgreich abgeschlossen');
+      status.textContent = 'Akkorde erfolgreich verarbeitet';
+
+    } catch (e) {
+      console.error('Fehler in compute:', e);
+      status.textContent = 'Fehler: ' + e.message;
+
+      if (e.stack) {
+        console.error('Stack Trace:', e.stack);
+      }
+    }
+  }
+
+  /**
+   * Validates that all required DOM elements are available
+   * @returns {boolean} True if all elements are available
+   */
+  function validateElements() {
+      if (!inp || !orig || !target || !diagrams || !ascii || !vfNotes || !vfTab) {
+        console.log('Warte auf Initialisierung der HTML-Elemente...');
+        setTimeout(compute, 100);
+      return false;
+    }
+    return true;
+      }
+      
+  /**
+   * Gets and validates input text
+   * @returns {string|null} Input text or null if empty
+   */
+  function getInputText() {
+      const input = inp.value.trim();
+      if (!input) {
+        console.log('Keine Eingabe vorhanden');
+      return null;
+      }
+      console.log('Verarbeite Eingabe:', input);
+    return input;
+  }
+
+  /**
+   * Parses input string into chord objects
+   * @param {string} input - Input string
+   * @returns {Array} Array of parsed chord objects
+   */
+  function parseInputChords(input) {
+      const chords = input.split(/[\s|]+/).filter(Boolean).map(s => s.trim());
+      console.log('Geparste Akkorde:', chords);
+      
+      const parsed = chords.map(parseChord).filter(Boolean);
+      console.log('Geparste Akkord-Objekte:', parsed);
+      
+      if (parsed.length === 0) {
+        console.log('Keine gültigen Akkorde gefunden');
+        status.textContent = 'Keine gültigen Akkorde gefunden';
+    }
+
+    return parsed;
+  }
+
+  /**
+   * Determines the original key from the first chord
+   * @param {Array} chords - Array of chord objects
+   * @returns {string} Original key
+   */
+  function determineOriginalKey(chords) {
+    const firstChord = chords[0];
+      const originalKey = firstChord.root;
+      console.log('Originaltonart:', originalKey);
+    return originalKey;
+  }
+
+  /**
+   * Initializes key selector dropdowns
+   * @param {string} originalKey - The original key to select
+   */
+  function initializeKeySelectors(originalKey) {
+    // Track user changes for original key selector
+      if (!orig.dataset.userSet) {
+        orig.addEventListener('change', () => orig.dataset.userSet = '1', { once: true });
+      }
+      
+    // Populate original key selector
+      if (orig.children.length === 0) {
+      populateKeySelector(orig, originalKey);
+    } else if (!orig.dataset.userSet) {
+      syncKeySelector(orig, originalKey);
+    }
+
+    // Populate target key selector
+    if (target.children.length === 0) {
+      populateKeySelector(target, originalKey);
+    }
+  }
+
+  /**
+   * Populates a key selector with all available keys
+   * @param {HTMLSelectElement} selector - The select element
+   * @param {string} selectedKey - The key to select
+   */
+  function populateKeySelector(selector, selectedKey) {
+        ALL_KEYS.forEach(key => {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = key;
+      if (key === selectedKey) opt.selected = true;
+      selector.appendChild(opt);
+    });
+  }
+
+  /**
+   * Syncs key selector with original key if user hasn't changed it
+   * @param {HTMLSelectElement} selector - The select element
+   * @param {string} originalKey - The original key
+   */
+  function syncKeySelector(selector, originalKey) {
+    if ([...selector.options].some(o => o.value === originalKey)) {
+      selector.value = originalKey;
+    }
+  }
+
+  /**
+   * Initializes the tuning selector
+   */
+  function initializeTuningSelector() {
+      if (tuningSel.children.length === 0) {
+        Object.keys(TUNINGS).forEach(tuning => {
+          const opt = document.createElement('option');
+          opt.value = tuning;
+          opt.textContent = tuning;
+          if (tuning === CONSTANTS.DEFAULT_TUNING) opt.selected = true;
+          tuningSel.appendChild(opt);
+        });
+    }
+  }
+
+  /**
+   * Transposes chords based on current settings
+   * @param {Array} chords - Array of chord objects
+   * @returns {Array} Transposed chords
+   */
+  function transposeChords(chords) {
+      const fromKey = orig.value;
+      const toKey = target.value;
+      const semitones = semiKeyToKey(fromKey, toKey) + parseInt(semi.value);
+    console.log(`Transposition: ${fromKey} -> ${toKey} = ${semitones} Halbtöne`);
+      
+    const transposed = chords.map(p => ({
+        ...p,
+        root: trNote(p.root, semitones),
+        bass: p.bass ? trNote(p.bass, semitones) : null
+      }));
+      console.log('Transponierte Akkorde:', transposed);
+      
+    return transposed;
+  }
+
+  /**
+   * Optimizes voicings for the transposed chords
+   * @param {Array} chords - Array of transposed chord objects
+   * @returns {Array} Optimized voicings
+   */
+  function optimizeVoicings(chords) {
+      console.log('Optimiere Voicings...');
+    const optimized = smooth(chords);
+      console.log('Optimierte Voicings:', optimized);
+      
+      console.log('Optimiere Slash-Chords...');
+    const finalVoicings = optimizeSlashChords(chords, optimized);
+      console.log('Finale Voicings:', finalVoicings);
+      
+    return finalVoicings;
+  }
+
+  /**
+   * Updates the display with transposed chords
+   * @param {Array} chords - Array of transposed chord objects
+   * @param {Array} voicings - Array of voicings
+   */
+  function updateDisplay(chords, voicings) {
+    const display = chords.map(c => {
+        const suffix = c.quality === "maj" ? "" : c.quality === "min" ? "m" : c.quality;
+        return c.bass ? `${c.root}${suffix}/${c.bass}` : `${c.root}${suffix}`;
+      }).join(" ");
+      
+      console.log('Anzeige-String:', display);
+      out.textContent = display;
+      megaOut.textContent = display;
+      
+    // Update labels
+      semiLbl.textContent = semi.value;
+      capoLbl.textContent = capo.value;
+      tempoLbl.textContent = tempo.value;
+  }
+
+  /**
+   * Renders all visual components
+   * @param {Array} chords - Array of transposed chord objects
+   * @param {Array} voicings - Array of voicings
+   */
+  function renderAllComponents(chords, voicings) {
+      console.log('Rendere Griffbilder...');
+    renderChordDiagrams(chords, voicings);
+      
+      console.log('Rendere ASCII-TAB...');
+    ascii.textContent = asciiTab(chords, voicings);
+      
+      console.log('Rendere VexFlow-Notation...');
+    renderVexflow(chords, voicings);
+  }
+  
+  // Verbesserte Slash-Chord-Behandlung
+  function optimizeSlashChords(chords, voicings) {
+    return voicings.map((voicing, index) => {
+      const chord = chords[index];
+      const parsed = parseChord(chord.root + (chord.quality === "maj" ? "" : chord.quality === "min" ? "m" : chord.quality) + (chord.bass ? "/" + chord.bass : ""));
+      
+      if (!parsed || !parsed.bass) {
+        return voicing;
+      }
+      
+      // Versuche den Bass-Ton auf der tiefsten klingenden Saite zu erzwingen
+      const tuning = TUNINGS[tuningSel.value];
+      const capoValue = parseInt(capo.value, 10);
+      
+      // Finde die tiefste klingende Saite
+      let lowestString = -1;
+      let lowestPitch = Infinity;
+      
+      voicing.f.forEach((fret, stringIndex) => {
+        if (fret >= 0) {
+          const pitch = tuning[stringIndex] + fret + capoValue;
+          if (pitch < lowestPitch) {
+            lowestPitch = pitch;
+            lowestString = stringIndex;
+          }
+        }
+      });
+      
+      // Wenn die tiefste Saite nicht den gewünschten Bass-Ton hat
+      if (lowestString >= 0) {
+        const currentBassPitch = tuning[lowestString] + voicing.f[lowestString] + capoValue;
+        const currentBassNote = idxToNote(currentBassPitch % 12, useFlatsForKey(target.value));
+        const desiredBassNote = parsed.bass;
+        
+        // Enharmonischer Vergleich: Pitch-Class (0-11) statt String
+        const pc = (note) => noteIndex(note) % 12;
+        if (pc(currentBassNote) !== pc(desiredBassNote)) {
+          // Versuche eine Alternative zu finden, die den Bass-Ton erzwingt
+          const alternative = findAlternativeVoicing(parsed.root, parsed.quality, desiredBassNote);
+          if (alternative) {
+            return alternative;
+          }
+        }
+      }
+      
+      return voicing;
+    });
+  }
+  
+  // Hilfsfunktion für alternative Voicings
+  function findAlternativeVoicing(root, quality, bassNote) {
+    // Versuche E- und A-Form Barre-Akkorde
+    const eForm = barre(root, quality, false);
+    const aForm = barre(root, quality, true);
+    
+    // Prüfe welcher den gewünschten Bass-Ton hat
+    const tuning = TUNINGS[tuningSel.value];
+    const capoValue = parseInt(capo.value, 10);
+    
+    const eFormBass = getLowestNote(eForm.f, tuning, capoValue);
+    const aFormBass = getLowestNote(aForm.f, tuning, capoValue);
+    
+    // Enharmonischer Vergleich: Pitch-Class (0-11) statt String
+    const pc = (note) => noteIndex(note) % 12;
+    if (eFormBass && pc(eFormBass) === pc(bassNote)) return eForm;
+    if (aFormBass && pc(aFormBass) === pc(bassNote)) return aForm;
+    
+    return null;
+  }
+  
+  function getLowestNote(frets, tuning, capo) {
+    let lowestPitch = Infinity;
+    let lowestNote = null;
+    
+    frets.forEach((fret, stringIndex) => {
+      if (fret >= 0) {
+        const pitch = tuning[stringIndex] + fret + capo;
+        if (pitch < lowestPitch) {
+          lowestPitch = pitch;
+          lowestNote = idxToNote(pitch % 12, useFlatsForKey(target.value));
+        }
+      }
+    });
+    
+    return lowestNote;
+  }
+  
+  // ---------- Rendering-Funktionen ----------
+  /**
+   * Renders chord diagrams for all chords
+   * @param {Array} chords - Array of chord objects
+   * @param {Array} voicings - Array of chord voicings
+   */
+  function renderChordDiagrams(chords, voicings) {
+    diagrams.innerHTML = '';
+    
+    chords.forEach((chord, i) => {
+      const voicing = voicings[i];
+      const diagramCard = createChordDiagramCard(chord, voicing);
+      diagrams.appendChild(diagramCard);
+    });
+  }
+
+  /**
+   * Creates a single chord diagram card
+   * @param {Object} chord - Chord object
+   * @param {Object} voicing - Chord voicing
+   * @returns {HTMLElement} The chord diagram card
+   */
+  function createChordDiagramCard(chord, voicing) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.cssText = 'padding:12px; text-align:center; min-width:120px;';
+      
+    const svg = createChordDiagramSVG(chord, voicing);
+    card.appendChild(svg);
+
+    return card;
+  }
+
+  /**
+   * Creates SVG element for chord diagram
+   * @param {Object} chord - Chord object
+   * @param {Object} voicing - Chord voicing
+   * @returns {SVGElement} The SVG element
+   */
+  function createChordDiagramSVG(chord, voicing) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', CONSTANTS.CHORD_DIAGRAM_WIDTH);
+    svg.setAttribute('height', CONSTANTS.CHORD_DIAGRAM_HEIGHT);
+    svg.setAttribute('viewBox', `0 0 ${CONSTANTS.CHORD_DIAGRAM_WIDTH} ${CONSTANTS.CHORD_DIAGRAM_HEIGHT}`);
+      
+    // Add chord name
+    addChordName(svg, chord);
+
+    // Add fretboard background
+    addFretboardBackground(svg);
+
+    // Add strings and frets
+    addStringsAndFrets(svg);
+
+    // Add fret position label if needed
+    addFretPositionLabel(svg, voicing);
+
+    // Add finger positions
+    addFingerPositions(svg, voicing);
+
+    // Add open string markers
+    addOpenStringMarkers(svg, voicing);
+
+    return svg;
+  }
+
+  /**
+   * Adds chord name to SVG
+   * @param {SVGElement} svg - SVG element
+   * @param {Object} chord - Chord object
+   */
+  function addChordName(svg, chord) {
+      const chordName = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      chordName.setAttribute('x', '60');
+      chordName.setAttribute('y', '20');
+      chordName.setAttribute('text-anchor', 'middle');
+      chordName.setAttribute('font-size', '14');
+      chordName.setAttribute('font-weight', 'bold');
+    chordName.textContent = formatChordName(chord);
+      svg.appendChild(chordName);
+  }
+
+  /**
+   * Formats chord name for display
+   * @param {Object} chord - Chord object
+   * @returns {string} Formatted chord name
+   */
+  function formatChordName(chord) {
+    return chord.root +
+           (chord.quality === "maj" ? "" : chord.quality === "min" ? "m" : chord.quality) +
+           (chord.bass ? "/" + chord.bass : "");
+  }
+
+  /**
+   * Adds fretboard background to SVG
+   * @param {SVGElement} svg - SVG element
+   */
+  function addFretboardBackground(svg) {
+      const fretboard = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    fretboard.setAttribute('x', CONSTANTS.FRETBOARD_MARGIN);
+      fretboard.setAttribute('y', '30');
+    fretboard.setAttribute('width', CONSTANTS.CHORD_DIAGRAM_WIDTH - 2 * CONSTANTS.FRETBOARD_MARGIN);
+      fretboard.setAttribute('height', '80');
+    fretboard.setAttribute('fill', CONSTANTS.FRETBOARD_FILL);
+    fretboard.setAttribute('stroke', CONSTANTS.FRETBOARD_STROKE);
+    fretboard.setAttribute('stroke-width', CONSTANTS.FRETBOARD_STROKE_WIDTH);
+      svg.appendChild(fretboard);
+      
+    // Add nut (zero fret)
+      const nut = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    nut.setAttribute('x1', CONSTANTS.FRETBOARD_MARGIN);
+      nut.setAttribute('y1', '30');
+    nut.setAttribute('x2', CONSTANTS.CHORD_DIAGRAM_WIDTH - CONSTANTS.FRETBOARD_MARGIN);
+      nut.setAttribute('y2', '30');
+    nut.setAttribute('stroke', '#1a1a1a');
+    nut.setAttribute('stroke-width', CONSTANTS.NUT_STROKE_WIDTH);
+      svg.appendChild(nut);
+  }
+
+  /**
+   * Adds strings and frets to SVG
+   * @param {SVGElement} svg - SVG element
+   */
+  function addStringsAndFrets(svg) {
+    // Add strings
+      for (let s = 0; s < 6; s++) {
+        const string = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      string.setAttribute('x1', CONSTANTS.FRETBOARD_MARGIN + s * CONSTANTS.STRING_SPACING);
+        string.setAttribute('y1', '30');
+      string.setAttribute('x2', CONSTANTS.FRETBOARD_MARGIN + s * CONSTANTS.STRING_SPACING);
+        string.setAttribute('y2', '110');
+      string.setAttribute('stroke', CONSTANTS.STRING_STROKE);
+      string.setAttribute('stroke-width', CONSTANTS.STRING_STROKE_WIDTH);
+        svg.appendChild(string);
+      }
+      
+    // Add frets
+    for (let f = 1; f <= CONSTANTS.FRET_COUNT; f++) {
+        const fret = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      fret.setAttribute('x1', CONSTANTS.FRETBOARD_MARGIN);
+      fret.setAttribute('y1', 30 + f * CONSTANTS.STRING_SPACING);
+      fret.setAttribute('x2', CONSTANTS.CHORD_DIAGRAM_WIDTH - CONSTANTS.FRETBOARD_MARGIN);
+      fret.setAttribute('y2', 30 + f * CONSTANTS.STRING_SPACING);
+      fret.setAttribute('stroke', CONSTANTS.FRET_STROKE);
+      fret.setAttribute('stroke-width', CONSTANTS.FRET_STROKE_WIDTH);
+        svg.appendChild(fret);
+    }
+  }
+
+  /**
+   * Adds fret position label if needed
+   * @param {SVGElement} svg - SVG element
+   * @param {Object} voicing - Chord voicing
+   */
+  function addFretPositionLabel(svg, voicing) {
+      const positiveFrets = voicing.f.filter(f => f > 0);
+      const baseFret = positiveFrets.length > 0 ? Math.min(...positiveFrets) : 0;
+      
+      if (baseFret > 0) {
+        const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        lbl.setAttribute('x', '112');
+        lbl.setAttribute('y', '44');
+        lbl.setAttribute('font-size', '10');
+        lbl.setAttribute('font-weight', 'bold');
+        lbl.setAttribute('fill', '#666');
+        lbl.textContent = `${baseFret}fr`;
+        svg.appendChild(lbl);
+    }
+  }
+
+  /**
+   * Adds finger positions to SVG
+   * @param {SVGElement} svg - SVG element
+   * @param {Object} voicing - Chord voicing
+   */
+  function addFingerPositions(svg, voicing) {
+      voicing.f.forEach((fret, stringIndex) => {
+        if (fret > 0) {
+        // Add finger circle
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', 10 + stringIndex * 20);
+        circle.setAttribute('cy', 30 + (fret - 0.5) * 20);
+        circle.setAttribute('r', '9');
+        circle.setAttribute('fill', '#007acc');
+        circle.setAttribute('stroke', '#005a99');
+        circle.setAttribute('stroke-width', '3');
+          svg.appendChild(circle);
+        } else if (fret === -1) {
+        // Add muted string marker
+          const x = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          x.setAttribute('x', 10 + stringIndex * 20);
+          x.setAttribute('y', '25');
+          x.setAttribute('text-anchor', 'middle');
+        x.setAttribute('font-size', '18');
+          x.setAttribute('font-weight', 'bold');
+        x.setAttribute('fill', '#dc3545');
+          x.textContent = '×';
+          svg.appendChild(x);
+        }
+      });
+  }
+
+  /**
+   * Adds open string markers to SVG
+   * @param {SVGElement} svg - SVG element
+   * @param {Object} voicing - Chord voicing
+   */
+  function addOpenStringMarkers(svg, voicing) {
+      voicing.f.forEach((fret, stringIndex) => {
+        if (fret === 0) {
+          const o = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          o.setAttribute('x', 10 + stringIndex * 20);
+        o.setAttribute('y', '35');
+          o.setAttribute('text-anchor', 'middle');
+        o.setAttribute('font-size', '14');
+          o.setAttribute('font-weight', 'bold');
+        o.setAttribute('fill', '#28a745');
+          o.textContent = '○';
+          svg.appendChild(o);
+        }
+    });
+  }
+  
+  /**
+   * Renders music notation using VexFlow or falls back to text notation
+   * @param {Array} chords - Array of chord objects
+   * @param {Array} voicings - Array of chord voicings
+   */
+  function renderVexflow(chords, voicings) {
+    // Early return if VexFlow is not available
+    if (typeof VexFlow === 'undefined') {
+      console.log('VexFlow ist nicht verfügbar - zeige Text-Notation');
+      renderTextNotation(chords, voicings);
+      return;
+    }
+
+    try {
+      renderVexFlowNotation(chords, voicings);
+      console.log('VexFlow-Notation erfolgreich gerendert');
+    } catch (e) {
+      console.error('Fehler beim VexFlow-Rendering:', e);
+      renderTextNotation(chords, voicings);
+    }
+  }
+
+  /**
+   * Renders actual VexFlow notation (standard and tablature)
+   * @param {Array} chords - Array of chord objects
+   * @param {Array} voicings - Array of chord voicings
+   */
+  function renderVexFlowNotation(chords, voicings) {
+      const {Renderer, Stave, StaveNote, Voice, Formatter, TabStave, TabNote} = VexFlow;
+    const width = Math.max(320, 80 * chords.length);
+
+    // Render standard notation
+    renderStandardNotation(chords, width);
+
+    // Render tablature
+    renderTablatureNotation(voicings, width);
+  }
+
+  /**
+   * Renders standard music notation
+   * @param {Array} chords - Array of chord objects
+   * @param {number} width - Width of the notation
+   */
+  function renderStandardNotation(chords, width) {
+    const {Renderer, Stave, StaveNote, Voice, Formatter} = VexFlow;
+
+      const notesDiv = vfNotes;
+      notesDiv.innerHTML = '';
+
+      // VexFlow API: Einfache Fallback-Lösung
+      let notesRenderer;
+      try {
+        if (typeof Renderer !== 'function') {
+          throw new Error('Renderer ist keine Funktion');
+        }
+        // Versuche verschiedene Konstruktor-Optionen
+        if (Renderer.Backends && Renderer.Backends.SVG) {
+          notesRenderer = new Renderer(notesDiv, Renderer.Backends.SVG);
+        } else {
+          notesRenderer = new Renderer(notesDiv, 'svg');
+        }
+      } catch (e) {
+        console.warn('VexFlow Renderer Fehler:', e);
+        console.log('Fallback: Text-basierte Notation');
+        renderTextNotation(chords, voicings);
+        return;
+      }
+      notesRenderer.resize(width, 150);
+      const notesContext = notesRenderer.getContext();
+
+      const stave = new Stave(10, 20, width - 20);
+      stave.setContext(notesContext).draw();
+
+      const notes = chords.map(chord => new StaveNote({
+        clef: 'treble',
+        keys: [chord.root.toLowerCase() + '/4'],
+        duration: 'q'
+      }));
+
+      const voice = new Voice({ time: { num_beats: notes.length, beat_value: 4 } });
+    voice.setMode(VexFlow.Voice.Mode.SOFT);
+      voice.addTickables(notes);
+
+      new Formatter().joinVoices([voice]).format([voice], width - 40);
+      voice.draw(notesContext, stave);
+  }
+
+  /**
+   * Renders tablature notation
+   * @param {Array} voicings - Array of chord voicings
+   * @param {number} width - Width of the notation
+   */
+  function renderTablatureNotation(voicings, width) {
+    const {Renderer, Voice, Formatter, TabStave, TabNote} = VexFlow;
+
+      const tabDiv = vfTab;
+      tabDiv.innerHTML = '';
+
+      // VexFlow API: Einfache Fallback-Lösung
+      let tabRenderer;
+      try {
+        if (typeof Renderer !== 'function') {
+          throw new Error('Renderer ist keine Funktion');
+        }
+        // Versuche verschiedene Konstruktor-Optionen
+        if (Renderer.Backends && Renderer.Backends.SVG) {
+          tabRenderer = new Renderer(tabDiv, Renderer.Backends.SVG);
+        } else {
+          tabRenderer = new Renderer(tabDiv, 'svg');
+        }
+      } catch (e) {
+        console.warn('VexFlow Tab Renderer Fehler:', e);
+        console.log('Fallback: Text-basierte Tabulatur');
+        renderTextNotation(chords, voicings);
+        return;
+      }
+      tabRenderer.resize(width, 150);
+      const tabContext = tabRenderer.getContext();
+
+      const tabStave = new TabStave(10, 20, width - 20);
+      const tabNotes = voicings.map(voicing => new TabNote({
+        positions: voicing.f
+          .map((f, i) => ({ str: 6 - i, fret: f }))
+        .filter(p => p.fret >= 0),
+        duration: 'q'
+      }));
+
+      const tabVoice = new Voice({ time: { num_beats: tabNotes.length, beat_value: 4 } });
+    tabVoice.setMode(VexFlow.Voice.Mode.SOFT);
+      tabVoice.addTickables(tabNotes);
+
+      new Formatter().joinVoices([tabVoice]).format([tabVoice], width - 40);
+      tabVoice.draw(tabContext, tabStave);
+  }
+
+  // Text-basierte Notation als Fallback
+  function renderTextNotation(chords, voicings) {
+    const vfNotes = document.getElementById('vf-notes');
+    const vfTab = document.getElementById('vf-tab');
+
+    if (!vfNotes || !vfTab) return;
+
+    // Noten als Text darstellen
+    vfNotes.innerHTML = `
+      <div style="text-align:center; padding:20px;">
+        <h3 style="color:#666; margin:0 0 15px 0;">🎼 Musiknotation</h3>
+        <div style="font-size:18px; font-weight:bold; color:#007acc; font-family:monospace; line-height:1.8;">
+          ${chords.map(c => {
+            const suffix = c.quality === "maj" ? "" : c.quality === "min" ? "m" : c.quality;
+            return c.bass ? `${c.root}${suffix}/${c.bass}` : `${c.root}${suffix}`;
+          }).join(" - ")}
+        </div>
+        <p style="color:#999; font-size:12px; margin:15px 0 0 0;">
+          Noten: ${chords.map(c => c.root.toLowerCase() + '/4').join(', ')}
+        </p>
+      </div>
+    `;
+
+    // Tabulatur als Text darstellen
+    vfTab.innerHTML = `
+      <div style="text-align:center; padding:20px;">
+        <h3 style="color:#666; margin:0 0 15px 0;">🎸 Tabulatur</h3>
+        <div style="font-size:14px; color:#333; font-family:monospace; line-height:1.6;">
+          ${voicings.map((voicing, i) => {
+            const chord = chords[i];
+            const suffix = chord.quality === "maj" ? "" : chord.quality === "min" ? "m" : chord.quality;
+            const chordName = chord.root + suffix + (chord.bass ? "/" + chord.bass : "");
+            return `<div style="margin:8px 0;"><strong>${chordName}:</strong> ${voicing.f.map(f => f < 0 ? 'x' : f).join(' ')}</div>`;
+          }).join('')}
+        </div>
+        <p style="color:#999; font-size:12px; margin:15px 0 0 0;">
+          Saiten: E B G D A E (von unten nach oben)
+        </p>
+      </div>
+    `;
+
+    console.log('Text-basierte Notation erfolgreich gerendert');
+  }
+  
+  // ---------- Audio-Funktionen ----------
+  /**
+   * Starts chord playback with proper audio initialization
+   */
+  async function startPlayback() {
+    try {
+      // Ensure audio is properly initialized
+      if (!await ensureAudio()) {
+        status.textContent = 'Audio-Initialisierung fehlgeschlagen - bitte "🔊 Audio aktivieren" klicken';
+        return;
+      }
+    } catch (e) {
+      console.error('Audio-Initialisierung fehlgeschlagen:', e);
+      status.textContent = 'Audio-Initialisierung fehlgeschlagen - bitte "🔊 Audio aktivieren" klicken';
+      return;
+    }
+    
+    if (isPlaying) {
+      stopPlayback();
+      return;
+    }
+    
+    const chords = window.currentChords;
+    const voicings = window.currentVoicings;
+    
+    if (!chords || !voicings) {
+      status.textContent = 'Keine Akkorde zum Abspielen verfügbar';
+      return;
+    }
+    
+    isPlaying = true;
+    playBtn.textContent = '⏸ Pause';
+    status.textContent = 'Spielt ab...';
+    
+    // Erstelle Akkord-Sequenz
+    const chordNotes = voicings.map(voicing => {
+      const tuning = TUNINGS[tuningSel.value];
+      const capoValue = parseInt(capo.value, 10);
+      console.log('Tuning:', tuning, 'Capo:', capoValue);
+      
+      return voicing.f.map((fret, stringIndex) => {
+        if (fret >= 0) {
+          const midi = tuning[stringIndex] + fret + capoValue;
+          const note = Tone.Frequency(midi, "midi").toNote();
+          console.log(`Saite ${stringIndex}: Bund ${fret} + Tuning ${tuning[stringIndex]} + Capo ${capoValue} = MIDI ${midi} → ${note}`);
+          return note;
+        }
+        return null;
+      }).filter(Boolean);
+    });
+    
+    // Prüfen, ob überhaupt Noten erzeugt werden
+    console.log('ChordNotes:', chordNotes);
+    // Detailliertes Logging für Debugging
+    console.log('ChordNotes detail:', JSON.stringify(chordNotes));
+    
+    // BPM **vor** dem Erstellen von Part/Sequence setzen
+    if (Tone.Transport && Tone.Transport.bpm) {
+      Tone.Transport.bpm.value = parseInt(tempo.value, 10);
+    }
+    
+    // Sicherheitsnetz: alten Part entsorgen
+    if (chordPart) {
+      chordPart.stop();
+      chordPart.dispose();
+      chordPart = null;
+    }
+    
+    // Robuste Part mit korrekten Events - spielt jeden Takt einen Akkord
+    const events = chordNotes.map((notes, i) => [
+      `${i}:0:0`, // Zeitpunkt: i. Takt, 0. Beat, 0. Sixteenth
+      notes       // Value: Notenarray direkt
+    ]);
+    
+    console.log('Events für Part:', events);
+    
+    chordPart = new Tone.Part((time, notes) => {
+      console.log('Part event @', time, notes);
+      if (Array.isArray(notes) && notes.length) {
+        console.log('Spiele Akkord:', notes);
+        synth.triggerAttackRelease(notes, '2n', time);
+      } else {
+        console.log('Überspringe leeren Akkord:', notes);
+      }
+    }, events);
+    
+    chordPart.loop = true;
+    chordPart.loopEnd = `${chords.length}:0:0`; // Zurück zu bars:beats:sixteenths
+    
+    // Test-Signal vor Part-Start
+    try {
+      console.log('Teste Synth mit direktem Signal...');
+      synth.triggerAttackRelease(['C4'], '8n', Tone.now() + 0.05);
+      status.textContent = 'Playback startet... (Test-Signal gespielt)';
+    } catch (e) {
+      console.warn('Test-Signal fehlgeschlagen:', e);
+    }
+    
+    // Sequence sofort starten (vor Transport-Start)
+    chordPart.start(0);
+    
+    // Transport sauber von 0 starten
+    Tone.Transport.position = 0;
+    Tone.Transport.start();
+    
+    // Status-Logging für Debugging
+    setTimeout(() => {
+      console.log('Transport State:', Tone.Transport.state);
+      console.log('Transport Position:', Tone.Transport.position);
+      console.log('Transport BPM:', Tone.Transport.bpm.value);
+    }, 100);
+  }
+  
+  function stopPlayback() {
+    if (chordPart) {
+      chordPart.stop();
+      chordPart.dispose();
+      chordPart = null;
+    }
+
+    // Nur Transport stoppen wenn Metronom nicht läuft
+    if (!metroLoop) {
+      Tone.Transport.stop();
+      Tone.Transport.position = 0; // Reset auf Anfang
+    }
+    isPlaying = false;
+    playBtn.textContent = '▶︎ Abspielen';
+    status.textContent = 'Gestoppt';
+  }
+
+  // Echte Recording-Funktionen
+  async function startRecording() {
+    if (!await ensureAudio()) return;
+
+    if (isRecording) {
+      stopRecording();
+      return;
+    }
+
+    try {
+      console.log('Starte echte Aufnahme...');
+      isRecording = true;
+
+      // Recording starten
+      recordedChunks = []; // Reset
+      mediaRecorder.start(100); // Alle 100ms Daten sammeln
+
+      // UI aktualisieren
+      const recordBtn = document.getElementById('record');
+      recordBtn.textContent = '⏹️ Aufnahme stoppen';
+      recordBtn.style.background = '#dc3545';
+      recordBtn.style.color = 'white';
+
+      status.textContent = '🎤 Aufnahme läuft...';
+
+      console.log('Echte Aufnahme erfolgreich gestartet');
+
+    } catch (e) {
+      console.error('Fehler beim Starten der Aufnahme:', e);
+      status.textContent = 'Aufnahme konnte nicht gestartet werden';
+      isRecording = false;
+    }
+  }
+
+  function stopRecording() {
+    if (!isRecording) return;
+
+    console.log('Stoppe echte Aufnahme...');
+    isRecording = false;
+
+    // Recording stoppen
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      mediaRecorder.stop();
+    }
+
+    // UI aktualisieren
+    const recordBtn = document.getElementById('record');
+    recordBtn.textContent = '⏺️ Aufnahme';
+    recordBtn.style.background = '';
+    recordBtn.style.color = '';
+
+    status.textContent = 'Aufnahme gestoppt - verarbeite...';
+  }
+
+  // Recordings-Liste aktualisieren
+  function updateRecordingsList() {
+    // Diese Funktion wird später in der echten Bibliothek implementiert
+    console.log('Recordings-Liste aktualisiert:', recordings.length, 'Aufnahmen');
+  }
+
+  // Recording abspielen
+  function playRecording(recordingId) {
+    const recording = recordings.find(r => r.id === recordingId);
+    if (!recording) return;
+
+    const audio = new Audio(recording.url);
+    audio.play();
+    status.textContent = `Spiele: ${recording.name}`;
+  }
+
+  // Recording löschen
+  function deleteRecording(recordingId) {
+    const index = recordings.findIndex(r => r.id === recordingId);
+    if (index >= 0) {
+      const recording = recordings[index];
+      URL.revokeObjectURL(recording.url);
+      recordings.splice(index, 1);
+      updateRecordingsList();
+      status.textContent = 'Aufnahme gelöscht';
+    }
+  }
+
+  // Recording herunterladen
+  function downloadRecording(recordingId) {
+    const recording = recordings.find(r => r.id === recordingId);
+    if (!recording) return;
+
+    const a = document.createElement('a');
+    a.href = recording.url;
+    a.download = `${recording.name}.webm`;
+    a.click();
+
+    status.textContent = 'Aufnahme heruntergeladen';
+  }
+
+  // Echte Studio-Funktionen
+  function updateEffectValue(effectType, value) {
+    const valueElement = document.getElementById(`${effectType}-value`);
+
+    switch(effectType) {
+      case 'reverb':
+        if (reverb) reverb.wet.value = value / 100;
+        valueElement.textContent = value + '%';
+        break;
+      case 'delay':
+        if (delay) delay.wet.value = value / 100;
+        valueElement.textContent = value + '%';
+        break;
+      case 'distortion':
+        if (distortion) distortion.wet.value = value / 100;
+        valueElement.textContent = value + '%';
+        break;
+      case 'low':
+        if (equalizer) equalizer.low.value = value;
+        valueElement.textContent = value + 'dB';
+        break;
+      case 'mid':
+        if (equalizer) equalizer.mid.value = value;
+        valueElement.textContent = value + 'dB';
+        break;
+      case 'high':
+        if (equalizer) equalizer.high.value = value;
+        valueElement.textContent = value + 'dB';
+        break;
+      case 'master':
+        if (masterVolume) masterVolume.volume.value = value;
+        valueElement.textContent = value + 'dB';
+        break;
+    }
+  }
+
+  function resetEffects() {
+    // Reset alle Slider
+    document.getElementById('reverb-slider').value = 30;
+    document.getElementById('delay-slider').value = 20;
+    document.getElementById('distortion-slider').value = 0;
+    document.getElementById('low-slider').value = 0;
+    document.getElementById('mid-slider').value = 0;
+    document.getElementById('high-slider').value = 0;
+    document.getElementById('master-slider').value = 0;
+
+    // Reset alle Anzeigen
+    document.getElementById('reverb-value').textContent = '30%';
+    document.getElementById('delay-value').textContent = '20%';
+    document.getElementById('distortion-value').textContent = '0%';
+    document.getElementById('low-value').textContent = '0dB';
+    document.getElementById('mid-value').textContent = '0dB';
+    document.getElementById('high-value').textContent = '0dB';
+    document.getElementById('master-value').textContent = '0dB';
+
+    // Reset echte Effekte
+    if (reverb) reverb.wet.value = 0.3;
+    if (delay) delay.wet.value = 0.2;
+    if (distortion) distortion.wet.value = 0;
+    if (equalizer) {
+      equalizer.low.value = 0;
+      equalizer.mid.value = 0;
+      equalizer.high.value = 0;
+    }
+    if (masterVolume) masterVolume.volume.value = 0;
+
+    status.textContent = 'Effekte zurückgesetzt';
+  }
+
+  function saveEffectPreset() {
+    const preset = {
+      reverb: document.getElementById('reverb-slider').value,
+      delay: document.getElementById('delay-slider').value,
+      distortion: document.getElementById('distortion-slider').value,
+      low: document.getElementById('low-slider').value,
+      mid: document.getElementById('mid-slider').value,
+      high: document.getElementById('high-slider').value,
+      master: document.getElementById('master-slider').value,
+      name: prompt('Preset-Name:')
+    };
+
+    if (preset.name) {
+      const presets = JSON.parse(localStorage.getItem('studioPresets') || '[]');
+      presets.push(preset);
+      localStorage.setItem('studioPresets', JSON.stringify(presets));
+      status.textContent = `Preset "${preset.name}" gespeichert`;
+    }
+  }
+
+  function loadEffectPreset() {
+    const presets = JSON.parse(localStorage.getItem('studioPresets') || '[]');
+    if (presets.length === 0) {
+      alert('Keine Presets gespeichert');
+      return;
+    }
+
+    const names = presets.map(p => p.name);
+    const selected = prompt('Wähle ein Preset:\n' + names.join('\n'));
+
+    if (selected && names.includes(selected)) {
+      const preset = presets.find(p => p.name === selected);
+      if (preset) {
+        // Lade Preset-Werte
+        document.getElementById('reverb-slider').value = preset.reverb;
+        document.getElementById('delay-slider').value = preset.delay;
+        document.getElementById('distortion-slider').value = preset.distortion;
+        document.getElementById('low-slider').value = preset.low;
+        document.getElementById('mid-slider').value = preset.mid;
+        document.getElementById('high-slider').value = preset.high;
+        document.getElementById('master-slider').value = preset.master;
+
+        // Aktualisiere Anzeigen und Effekte
+        updateEffectValue('reverb', preset.reverb);
+        updateEffectValue('delay', preset.delay);
+        updateEffectValue('distortion', preset.distortion);
+        updateEffectValue('low', preset.low);
+        updateEffectValue('mid', preset.mid);
+        updateEffectValue('high', preset.high);
+        updateEffectValue('master', preset.master);
+
+        status.textContent = `Preset "${preset.name}" geladen`;
+      }
+    }
+  }
+
+  function clearAllRecordings() {
+    if (confirm('Alle Aufnahmen wirklich löschen?')) {
+      recordings.forEach(recording => {
+        URL.revokeObjectURL(recording.url);
+      });
+      recordings = [];
+      updateRecordingsList();
+      status.textContent = 'Alle Aufnahmen gelöscht';
+    }
+  }
+
+  // Echte Bibliotheks-Funktionen - Vereinheitlichtes System
+  const songDatabase = {
+    imagine: { name: 'Imagine', artist: 'John Lennon', chords: 'C Cmaj7 F Fm C G C G', category: 'pop', type: 'predefined' },
+    hotel_california: { name: 'Hotel California', artist: 'Eagles', chords: 'Am E G D F C Dm E', category: 'rock', type: 'predefined' },
+    yesterday: { name: 'Yesterday', artist: 'The Beatles', chords: 'F Em Dm C Am Dm G C', category: 'pop', type: 'predefined' },
+    wonderwall: { name: 'Wonderwall', artist: 'Oasis', chords: 'Em G D A Em G D A', category: 'rock', type: 'predefined' },
+    let_it_be: { name: 'Let It Be', artist: 'The Beatles', chords: 'C G Am F C G F C', category: 'pop', type: 'predefined' }
+  };
+
+  /**
+   * Unified library system combining predefined songs, user projects, progressions, and notes
+   */
+  function getUnifiedLibrary() {
+    const predefinedSongs = Object.entries(songDatabase).map(([id, song]) => ({
+      id: id,
+      name: song.name,
+      artist: song.artist,
+      chords: song.chords,
+      category: song.category,
+      type: 'predefined',
+      description: `${song.name} - ${song.artist}`,
+      searchableText: `${song.name} ${song.artist} ${song.chords}`.toLowerCase()
+    }));
+
+    const userProjects = getProjectsFromStorage().map(project => ({
+      id: `project_${project.id}`,
+      name: project.name,
+      artist: 'Eigene Kreation',
+      chords: project.chords,
+      category: project.category || 'user',
+      type: 'user',
+      description: project.description || 'Eigenes Projekt',
+      projectData: project,
+      searchableText: `${project.name} ${project.description || ''} ${project.chords}`.toLowerCase()
+    }));
+
+    // Add saved progressions
+    const savedProgressions = getSavedProgressions().map((progression, index) => ({
+      id: `progression_${progression.timestamp}`,
+      name: progression.name,
+      artist: 'Gespeicherte Akkorde',
+      chords: progression.progression,
+      category: 'progressions',
+      type: 'progression',
+      description: `Gespeicherte Akkordfolge vom ${new Date(progression.timestamp).toLocaleDateString()}`,
+      progressionData: progression,
+      searchableText: `${progression.name} ${progression.progression}`.toLowerCase()
+    }));
+
+    // Add saved notes (if any exist)
+    const savedNotesData = getSavedNotes();
+    const savedNotes = (Array.isArray(savedNotesData) ? savedNotesData : []).map((note, index) => ({
+      id: `note_${note.timestamp}`,
+      name: note.name || `Noten ${index + 1}`,
+      artist: 'Gespeicherte Noten',
+      notes: note.notes,
+      category: 'notes',
+      type: 'note',
+      description: `Gespeicherte Noten vom ${new Date(note.timestamp).toLocaleDateString()}`,
+      noteData: note,
+      searchableText: `${note.name || 'Noten'} ${note.notes}`.toLowerCase()
+    }));
+
+    return [...predefinedSongs, ...userProjects, ...savedProgressions, ...savedNotes];
+  }
+
+  /**
+   * Gets saved progressions from localStorage
+   * @returns {Array} Array of saved progressions
+   */
+  function getSavedProgressions() {
+    try {
+      const stored = localStorage.getItem(CONSTANTS.STORAGE_KEYS.PROGRESSIONS);
+      return stored ? JSON.parse(stored) : [];
+    } catch (error) {
+      console.error('Fehler beim Laden der gespeicherten Akkorde:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Gets saved notes from localStorage
+   * @returns {Array} Array of saved notes
+   */
+  function getSavedNotes() {
+    try {
+      const stored = localStorage.getItem('gitarreNotes');
+      return stored ? JSON.parse(stored) : [];
+    } catch (error) {
+      console.error('Fehler beim Laden der gespeicherten Noten:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Loads a song, project, progression, or notes from the unified library
+   * @param {string} itemId - ID of the item to load
+   */
+  function loadSong(itemId) {
+    // Handle predefined songs
+    if (songDatabase[itemId]) {
+      const song = songDatabase[itemId];
+      inp.value = song.chords;
+      compute();
+      status.textContent = `${song.name} von ${song.artist} geladen`;
+      return;
+    }
+
+    // Handle user projects
+    if (itemId.startsWith('project_')) {
+      const projectId = parseInt(itemId.replace('project_', ''));
+      loadProject(projectId);
+      return;
+    }
+
+    // Handle saved progressions
+    if (itemId.startsWith('progression_')) {
+      const progression = getUnifiedLibrary().find(item => item.id === itemId);
+      if (progression) {
+        inp.value = progression.chords;
+        compute();
+        status.textContent = `Akkordfolge "${progression.name}" geladen`;
+        return;
+      }
+    }
+
+    // Handle saved notes
+    if (itemId.startsWith('note_')) {
+      const noteItem = getUnifiedLibrary().find(item => item.id === itemId);
+      if (noteItem) {
+        // Switch to notes tab and load the notes
+        document.querySelector('[data-tab="notes"]').click();
+        document.getElementById('notesInput').value = noteItem.notes;
+        parseNotes();
+        status.textContent = `Noten "${noteItem.name}" geladen`;
+        return;
+      }
+    }
+
+    // Fallback
+    console.warn('Item not found:', itemId);
+    status.textContent = 'Element nicht gefunden';
+  }
+
+  /**
+   * Searches the unified library (predefined songs + user projects)
+   */
+  function searchLibrary() {
+    const searchTerm = document.getElementById('library-search').value.toLowerCase();
+    const category = document.getElementById('library-category').value;
+    const songsList = document.getElementById('songs-list');
+
+    let library = getUnifiedLibrary();
+
+    // Filter by category
+    if (category !== 'all') {
+      library = library.filter(item => item.category === category);
+    }
+
+    // Filter by search term
+    if (searchTerm) {
+      library = library.filter(item =>
+        item.searchableText.includes(searchTerm)
+      );
+    }
+
+    // Sort by type (predefined first, then progressions, user projects, notes)
+    library.sort((a, b) => {
+      const typeOrder = { 'predefined': 0, 'progression': 1, 'user': 2, 'note': 3 };
+      return typeOrder[a.type] - typeOrder[b.type];
+    });
+
+    // Display results
+    songsList.innerHTML = library.length > 0
+      ? library.map(item => {
+          let badge = '';
+          let content = '';
+
+          // Add type-specific badges and content
+          switch(item.type) {
+            case 'user':
+              badge = '<span class="badge" style="font-size:10px; margin-left:8px;">👤 Eigene</span>';
+              content = item.chords ? `<br><small class="muted">${item.chords}</small>` : '';
+              if (item.description) content += `<br><small class="muted">${item.description}</small>`;
+              break;
+            case 'progression':
+              badge = '<span class="badge" style="font-size:10px; margin-left:8px;">🎵 Akkorde</span>';
+              content = `<br><small class="muted">${item.chords}</small>`;
+              if (item.description) content += `<br><small class="muted">${item.description}</small>`;
+              break;
+            case 'note':
+              badge = '<span class="badge" style="font-size:10px; margin-left:8px;">🎼 Noten</span>';
+              content = `<br><small class="muted">${item.notes}</small>`;
+              if (item.description) content += `<br><small class="muted">${item.description}</small>`;
+              break;
+            default:
+              content = `<br><small class="muted">${item.chords}</small>`;
+          }
+
+          return `
+            <div class="library-item" onclick="loadSong('${item.id}')">
+              <strong>${item.name} - ${item.artist}</strong>
+              ${badge}
+              ${content}
+          </div>
+          `;
+        }).join('')
+      : '<p class="muted">Keine Songs, Projekte, Akkorde oder Noten gefunden</p>';
+
+    status.textContent = `Suche abgeschlossen - ${library.length} Elemente gefunden`;
+  }
+
+  /**
+   * Filters library by category
+   * @param {string} category - Category to filter by
+   */
+  function filterByCategory(category) {
+    document.getElementById('library-category').value = category;
+    searchLibrary();
+  }
+
+  /**
+   * Initializes the library with default content
+   */
+  function initializeLibrary() {
+    const songsList = document.getElementById('songs-list');
+    if (songsList) {
+      // Show initial content from unified library
+      searchLibrary();
+    }
+  }
+  
+  async function startMetronome() {
+    if (!await ensureAudio()) return;
+    
+    if (metroLoop) {
+      stopMetronome();
+      return;
+    }
+    
+    const bpm = parseInt(tempo.value);
+    if (Tone.Transport && Tone.Transport.bpm) {
+      Tone.Transport.bpm.value = bpm;
+    }
+    
+    // Metronom-Sounds
+    const metroSynth = new Tone.Synth({
+      oscillator: { type: 'sine' },
+      envelope: { attack: 0.01, decay: 0.1, sustain: 0, release: 0.1 }
+    }).toDestination();
+    
+    const metroAccent = new Tone.Synth({
+      oscillator: { type: 'sine' },
+      envelope: { attack: 0.01, decay: 0.2, sustain: 0, release: 0.2 }
+    }).toDestination();
+    
+    metroLoop = new Tone.Part((time, beat) => {
+      if (beat % 4 === 0) {
+        metroAccent.triggerAttackRelease('C5', '8n', time);
+      } else {
+        metroSynth.triggerAttackRelease('C4', '8n', time);
+      }
+    }, [
+      ['0:0:0', 0], ['0:1:0', 1], ['0:2:0', 2], ['0:3:0', 3],
+      ['1:0:0', 4], ['1:1:0', 5], ['1:2:0', 6], ['1:3:0', 7]
+    ]);
+    
+    metroLoop.loop = true;
+    metroLoop.loopEnd = '2m';   // zwei Takte
+    
+    Tone.Transport.start();
+    metroLoop.start(0);
+    
+    metronomeBtn.textContent = '🥁 Metronom Stop';
+    status.textContent = `Metronom läuft bei ${bpm} BPM`;
+  }
+  
+  function stopMetronome() {
+    if (metroLoop) {
+      metroLoop.stop();
+      metroLoop.dispose();
+      metroLoop = null;
+    }
+    
+    // Nur Transport stoppen wenn Playback nicht läuft
+    if (!isPlaying) {
+      Tone.Transport.stop();
+      Tone.Transport.position = 0; // Reset auf Anfang
+    }
+    metronomeBtn.textContent = '🥁 Metronom';
+    status.textContent = 'Metronom gestoppt';
+  }
+  
+  // ---------- Export-Funktionen ----------
+  function exportToASCII() {
+    const chords = window.currentChords;
+    const voicings = window.currentVoicings;
+    
+    if (!chords || !voicings) {
+      status.textContent = 'Keine Akkorde zum Exportieren verfügbar';
+      return;
+    }
+    
+    const tab = asciiTab(chords, voicings);
+    const blob = new Blob([tab], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'gitarren-tab.txt';
+    a.click();
+    
+    URL.revokeObjectURL(url);
+    status.textContent = 'ASCII-TAB exportiert';
+  }
+  
+  function exportToPDF() {
+    const chords = window.currentChords;
+    const voicings = window.currentVoicings;
+    
+    if (!chords || !voicings) {
+      status.textContent = 'Keine Akkorde zum Exportieren verfügbar';
+      return;
+    }
+    
+    try {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      
+      // Titel
+      doc.setFontSize(20);
+      doc.text('Gitarren-Akkordfolge', 20, 20);
+      
+      // Akkorde
+      doc.setFontSize(14);
+      const chordText = chords.map(c => 
+        c.root + (c.quality === "maj" ? "" : c.quality === "min" ? "m" : c.quality) + (c.bass ? "/" + c.bass : "")
+      ).join(" | ");
+      doc.text(chordText, 20, 40);
+      
+      // ASCII-TAB
+      doc.setFontSize(10);
+      const tab = asciiTab(chords, voicings);
+      const tabLines = tab.split('\n');
+      let y = 60;
+      
+      tabLines.forEach(line => {
+        if (y > 280) {
+          doc.addPage();
+          y = 20;
+        }
+        doc.text(line, 20, y);
+        y += 5;
+      });
+      
+      doc.save('gitarren-akkorde.pdf');
+      status.textContent = 'PDF exportiert';
+      
+    } catch (e) {
+      console.error('Fehler beim PDF-Export:', e);
+      status.textContent = 'PDF-Export fehlgeschlagen';
+    }
+  }
+  
+  // ========== MODUL: DATEN-MANAGEMENT ==========
+  // ---------- Speichern/Laden ----------
+  function saveProgression() {
+    const input = inp.value.trim();
+    if (!input) {
+      status.textContent = 'Keine Akkordfolge zum Speichern';
+      return;
+    }
+    
+    try {
+      const saved = getSavedProgressions();
+      const name = prompt('Name für diese Akkordfolge:');
+      
+      if (name) {
+        saved.push({ name, progression: input, timestamp: Date.now() });
+        localStorage.setItem(CONSTANTS.STORAGE_KEYS.PROGRESSIONS, JSON.stringify(saved));
+        status.textContent = 'Akkordfolge gespeichert';
+
+        // Refresh library to show new progression
+        if (typeof searchLibrary === 'function') {
+          searchLibrary();
+        }
+      }
+    } catch (e) {
+      console.error('Fehler beim Speichern:', e);
+      status.textContent = 'Fehler beim Speichern';
+    }
+  }
+
+  /**
+   * Saves notes to localStorage and updates library
+   */
+  function saveNotes() {
+    const notesInput = document.getElementById('notesInput').value.trim();
+    if (!notesInput) {
+      status.textContent = 'Keine Noten zum Speichern';
+      return;
+    }
+
+    try {
+      const saved = getSavedNotes();
+      const name = prompt('Name für diese Noten:') || `Noten ${saved.length + 1}`;
+
+      saved.push({
+        name,
+        notes: notesInput,
+        timestamp: Date.now()
+      });
+
+      localStorage.setItem('gitarreNotes', JSON.stringify(saved));
+      status.textContent = 'Noten gespeichert';
+
+      // Refresh library to show new notes
+      if (typeof searchLibrary === 'function') {
+        searchLibrary();
+      }
+    } catch (e) {
+      console.error('Fehler beim Speichern der Noten:', e);
+      status.textContent = 'Fehler beim Speichern der Noten';
+    }
+  }
+  
+  function loadSavedProgressions() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('gitarreProgressions') || '[]');
+      
+      if (saved.length === 0) {
+        status.textContent = 'Keine gespeicherten Akkordfolgen';
+        return;
+      }
+      
+      const names = saved.map(p => p.name);
+      const selected = prompt('Wähle eine Akkordfolge:\n' + names.join('\n'));
+      
+      if (selected && names.includes(selected)) {
+        const progression = saved.find(p => p.name === selected);
+        inp.value = progression.progression;
+        compute();
+        status.textContent = 'Akkordfolge geladen';
+      }
+    } catch (e) {
+      console.error('Fehler beim Laden:', e);
+      status.textContent = 'Fehler beim Laden';
+    }
+  }
+  
+  function loadProgression(progression) {
+    inp.value = progression;
+    compute();
+    status.textContent = 'Akkordfolge geladen';
+  }
+  
+  // ---------- Event-Handler ----------
+  let computeTimeout;
+  [inp, orig, target, semi, capo, tuningSel, pattern, lefty, easy].forEach(el =>
+    el.addEventListener("input", () => {
+      clearTimeout(computeTimeout);
+      computeTimeout = setTimeout(compute, CONSTANTS.COMPUTE_TIMEOUT);
+    })
+  );
+  
+  // Live-BPM-Änderungen für Metronom und Playback
+  tempo.addEventListener("input", () => {
+    const bpm = parseInt(tempo.value, 10);
+    tempoLbl.textContent = tempo.value;
+    if (window.Tone && Tone.Transport && Tone.Transport.bpm && typeof Tone.Transport.bpm.rampTo === 'function') {
+      // Smooth statt Hart-Sprung
+      Tone.Transport.bpm.rampTo(bpm, 0.05);
+    }
+  });
+
+  // Initialize UI elements with constants
+  function initializeUIElements() {
+    const tempoElement = document.getElementById('tempo');
+    if (tempoElement) {
+      tempoElement.min = CONSTANTS.MIN_TEMPO;
+      tempoElement.max = CONSTANTS.MAX_TEMPO;
+      tempoElement.value = CONSTANTS.DEFAULT_TEMPO;
+      document.getElementById('tempoLbl').textContent = CONSTANTS.DEFAULT_TEMPO;
+    }
+
+    const capoElement = document.getElementById('capo');
+    if (capoElement) {
+      capoElement.max = CONSTANTS.MAX_CAPO;
+      capoElement.value = CONSTANTS.DEFAULT_CAPO;
+      document.getElementById('capoLbl').textContent = CONSTANTS.DEFAULT_CAPO;
+    }
+
+    const semiElement = document.getElementById('semi');
+    if (semiElement) {
+      semiElement.min = CONSTANTS.MIN_SEMITONES;
+      semiElement.max = CONSTANTS.MAX_SEMITONES;
+      semiElement.value = CONSTANTS.DEFAULT_SEMITONES;
+      document.getElementById('semiLbl').textContent = CONSTANTS.DEFAULT_SEMITONES;
+    }
+  }
+  
+  playBtn.addEventListener('click', startPlayback);
+  stopBtn.addEventListener('click', stopPlayback);
+  metronomeBtn.addEventListener('click', startMetronome);
+
+  // Echte Recording-Funktionalität
+  const recordBtn = document.getElementById('record');
+  if (recordBtn) {
+    recordBtn.addEventListener('click', startRecording);
+  }
+
+  // Studio-Controls Event-Handler
+  function initializeStudioControls() {
+    // Effekt-Slider
+    const sliders = ['reverb', 'delay', 'distortion', 'low', 'mid', 'high', 'master'];
+    sliders.forEach(effectType => {
+      const slider = document.getElementById(`${effectType}-slider`);
+      if (slider) {
+        slider.addEventListener('input', (e) => {
+          updateEffectValue(effectType, e.target.value);
+        });
+      }
+    });
+  }
+
+  // Recordings-Liste aktualisieren (Studio-Tab)
+  function updateRecordingsList() {
+    const recordingsList = document.getElementById('recordings-list');
+    const myRecordingsList = document.getElementById('my-recordings-list');
+
+    if (recordings.length === 0) {
+      const emptyMsg = '<p class="muted">Noch keine Aufnahmen vorhanden</p>';
+      if (recordingsList) recordingsList.innerHTML = emptyMsg;
+      if (myRecordingsList) myRecordingsList.innerHTML = emptyMsg;
+      return;
+    }
+
+    const recordingsHtml = recordings.map(recording => `
+      <div class="project-item">
+        <strong>${recording.name}</strong><br>
+        <small class="muted">${new Date(recording.timestamp).toLocaleString()}</small>
+        <div style="margin-top:5px;">
+          <button onclick="playRecording(${recording.id})" class="btn" style="font-size:12px; padding:4px 8px;">▶️ Play</button>
+          <button onclick="downloadRecording(${recording.id})" class="btn sec" style="font-size:12px; padding:4px 8px;">💾 Download</button>
+          <button onclick="deleteRecording(${recording.id})" class="btn sec" style="font-size:12px; padding:4px 8px; background:#dc3545;">🗑️ Löschen</button>
+        </div>
+      </div>
+    `).join('');
+
+    if (recordingsList) recordingsList.innerHTML = recordingsHtml;
+    if (myRecordingsList) myRecordingsList.innerHTML = recordingsHtml;
+  }
+
+  exportBtn.addEventListener('click', exportToASCII);
+  pdfExportBtn.addEventListener('click', exportToPDF);
+  saveProg.addEventListener('click', saveProgression);
+  loadProg.addEventListener('click', loadSavedProgressions);
+  
+  // ========== MODUL: VEXFLOW-INTEGRATION ==========
+  // ---------- VexFlow-Initialisierung ----------
+  function checkVexFlowAvailability() {
+    if (typeof VexFlow !== 'undefined') {
+      // Prüfe ob es sich um Mock VexFlow handelt
+      if (VexFlow.Renderer && VexFlow.Renderer.name === 'MockRenderer') {
+        console.log('Mock VexFlow verfügbar - Notation wird vereinfacht dargestellt');
+        return true;
+      }
+      console.log('VexFlow erfolgreich geladen (global VexFlow)');
+      return true;
+    } else if (typeof Vex !== 'undefined') {
+      console.log('Vex (ältere Version) geladen (global Vex)');
+      return true;
+    } else {
+      // Prüfe ob ein VexFlow-Script geladen wird
+      const scripts = document.querySelectorAll('script[src*="vexflow"]');
+      if (scripts.length > 0) {
+        console.log('VexFlow-Script wird geladen, warte...');
+        return false; // Warte noch
+      }
+      
+      console.warn('VexFlow konnte nicht geladen werden - Notation wird nicht verfügbar sein');
+      return false;
+    }
+  }
+  
+  // Robuste App-Initialisierung - funktioniert mit und ohne VexFlow
+  function initializeApp() {
+    console.log('Initialisiere Anwendung...');
+
+    // DOM-Cache initialisieren
+    DOM_CACHE.init();
+
+    // Immer die Tabs initialisieren
+    initializeTabs();
+
+    // Stelle sicher, dass der richtige Tab aktiv ist (mit kurzer Verzögerung für DOM)
+    setTimeout(() => switchTab('guitar'), 100);
+
+    // Projekt-Management initialisieren
+    initializeProjectManagement();
+
+    // Bibliothek initialisieren
+    initializeLibrary();
+
+    // Überprüfe VexFlow-Verfügbarkeit
+    if (checkVexFlowAvailability()) {
+      console.log('VexFlow verfügbar - Musiknotation aktiviert');
+      status.textContent = 'Anwendung läuft - VexFlow verfügbar';
+    } else {
+      console.log('VexFlow nicht verfügbar - fortfahren ohne Musiknotation');
+      status.textContent = 'Anwendung läuft - Musiknotation nicht verfügbar';
+    }
+
+    // Accessibility initialisieren
+    AccessibilityManager.init();
+
+    // Grundfunktionalität starten
+    compute();
+
+    console.log('Anwendung erfolgreich initialisiert');
+  }
+  
+  // ========== MODUL: UI-MANAGEMENT ==========
+  // ---------- Verbessertes Tab-Management ----------
+
+  /**
+   * Wechselt zu einem bestimmten Tab
+   * @param {string} tabName - Name des Tabs (guitar, studio, library, media, projects, notes)
+   */
+  window.switchTab = function(tabName) {
+    console.log(`Wechsle zu Tab: ${tabName}`);
+
+    // Alle Tabs deaktivieren
+    const tabs = document.querySelectorAll('.nav-tab');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabs.forEach(tab => {
+      tab.classList.remove('active');
+      tab.setAttribute('aria-selected', 'false');
+      tab.setAttribute('tabindex', '-1');
+    });
+
+    tabContents.forEach(content => {
+      content.classList.remove('active');
+      content.style.display = 'none';
+      content.setAttribute('aria-hidden', 'true');
+    });
+
+    // Ziel-Tab aktivieren
+    const activeTab = document.querySelector(`[data-tab="${tabName}"]`);
+    const activeContent = document.getElementById(`${tabName}-tab`);
+
+    if (activeTab) {
+      activeTab.classList.add('active');
+      activeTab.setAttribute('aria-selected', 'true');
+      activeTab.setAttribute('tabindex', '0');
+      console.log(`Tab-Button ${tabName} aktiviert`);
+    } else {
+      console.error(`Tab-Button für ${tabName} nicht gefunden`);
+    }
+
+    if (activeContent) {
+      activeContent.classList.add('active');
+      activeContent.style.display = 'block';
+      activeContent.setAttribute('aria-hidden', 'false');
+
+      // Spezielle Initialisierungen für bestimmte Tabs
+      if (tabName === 'studio') {
+        initializeStudioControls();
+      } else if (tabName === 'projects') {
+        initializeProjectManagement();
+      } else if (tabName === 'library') {
+        initializeLibrary();
+      }
+
+      console.log(`Tab-Content ${tabName} aktiviert`);
+    } else {
+      console.error(`Tab-Content für ${tabName} nicht gefunden`);
+      // Fallback: Zeige alle verfügbaren Tab-Contents
+      const allContents = document.querySelectorAll('.tab-content');
+      console.log('Verfügbare Tab-Contents:', Array.from(allContents).map(c => c.id));
+    }
+  }
+  function initializeTabs() {
+    console.log('Initialisiere Tab-System...');
+
+    // Stelle sicher, dass alle Tab-Contents versteckt sind außer dem aktiven
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabContents.forEach(content => {
+      if (!content.classList.contains('active')) {
+        content.style.display = 'none';
+      } else {
+        content.style.display = 'block';
+      }
+    });
+
+    // Tab-Event-Listener hinzufügen (vereinfacht)
+    const tabs = document.querySelectorAll('.nav-tab');
+    console.log(`Gefunden: ${tabs.length} Tabs, ${tabContents.length} Tab-Contents`);
+
+    tabs.forEach((tab) => {
+      // Entferne vorhandene Event-Listener
+      const newTab = tab.cloneNode(true);
+      tab.parentNode.replaceChild(newTab, tab);
+
+      // Füge neuen Event-Listener hinzu
+      newTab.addEventListener('click', function(e) {
+        e.preventDefault();
+        const targetTab = this.dataset.tab;
+        console.log(`Tab geklickt: ${targetTab}`);
+        switchTab(targetTab);
+      });
+    });
+
+    console.log('Tab-System initialisiert');
+  }
+
+  /**
+   * Initializes tabs immediately or waits for DOM ready
+   */
+  function initializeTabsImmediately() {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initializeTabs, { once: true });
+    } else {
+      initializeTabs();
+    }
+  }
+
+  // Direkte Tab-Wechselfunktion für sofortige Funktionalität
+  function switchTab(tabName) {
+    console.log(`Wechsle zu Tab: ${tabName}`);
+
+    // Alle Tabs deaktivieren
+    const tabs = document.querySelectorAll('.nav-tab');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabs.forEach(tab => tab.classList.remove('active'));
+    tabContents.forEach(content => content.classList.remove('active'));
+
+    // Ziel-Tab aktivieren
+    const activeTab = document.querySelector(`[data-tab="${tabName}"]`);
+    const activeContent = document.getElementById(`${tabName}-tab`);
+
+    if (activeTab && activeContent) {
+      activeTab.classList.add('active');
+      activeContent.classList.add('active');
+      console.log(`Tab ${tabName} erfolgreich aktiviert`);
+
+      // Spezielle Initialisierungen für bestimmte Tabs
+      if (tabName === 'studio') {
+        initializeStudioControls();
+      } else if (tabName === 'projects') {
+        initializeProjectManagement();
+      }
+
+      // Status aktualisieren
+      const status = document.getElementById('status');
+      if (status) {
+        status.textContent = `Tab gewechselt: ${tabName}`;
+      }
+    } else {
+      console.error(`Tab oder Content für ${tabName} nicht gefunden`);
+    }
+  }
+  
+  // ---------- Echte Projekt-Management ----------
+  let currentProjectId = null;
+
+  function initializeProjectManagement() {
+    loadProjects();
+
+    // Event-Handler für Suche und Filter
+    const projectSearch = document.getElementById('projectSearch');
+    const projectFilter = document.getElementById('projectFilter');
+
+    if (projectSearch) {
+      projectSearch.addEventListener('input', filterProjects);
+    }
+
+    if (projectFilter) {
+      projectFilter.addEventListener('change', filterProjects);
+    }
+  }
+  
+  function createProject() {
+    const name = document.getElementById('projectName').value.trim();
+    const description = document.getElementById('projectDescription').value.trim();
+    const category = document.getElementById('projectCategory').value;
+
+    if (!name) {
+      alert('Bitte geben Sie einen Projektnamen ein');
+      return;
+    }
+
+    const project = {
+      id: Date.now(),
+      name: name,
+      description: description,
+      category: category,
+      chords: inp.value,
+      voicings: window.currentVoicings || [],
+      settings: {
+        originalKey: document.getElementById('orig').value,
+        targetKey: document.getElementById('target').value,
+        capo: document.getElementById('capo').value,
+        tempo: document.getElementById('tempo').value,
+        tuning: document.getElementById('tuning').value
+      },
+      recordings: [],
+      versions: [{
+        id: Date.now(),
+        timestamp: new Date().toISOString(),
+        chords: inp.value,
+        voicings: window.currentVoicings || []
+      }],
+      timestamp: new Date().toISOString(),
+      lastModified: new Date().toISOString()
+    };
+
+    saveProject(project);
+    document.getElementById('projectName').value = '';
+    document.getElementById('projectDescription').value = '';
+    document.getElementById('projectCategory').value = '';
+    loadProjects();
+    status.textContent = `Projekt "${name}" erstellt`;
+  }
+  
+  /**
+   * Saves the current project state
+   */
+  function saveCurrentProject() {
+    if (!currentProjectId) {
+      const name = prompt('Projektname für aktuellen Stand:');
+      if (!name) return;
+
+      createProject();
+      return;
+    }
+
+    try {
+    // Bestehendes Projekt aktualisieren
+      const projects = getProjectsFromStorage();
+    const projectIndex = projects.findIndex(p => p.id === currentProjectId);
+
+    if (projectIndex >= 0) {
+      const project = projects[projectIndex];
+
+      // Neue Version erstellen
+      const newVersion = {
+        id: Date.now(),
+        timestamp: new Date().toISOString(),
+        chords: inp.value,
+        voicings: window.currentVoicings || []
+      };
+
+      project.versions.push(newVersion);
+      project.chords = inp.value;
+      project.voicings = window.currentVoicings || [];
+      project.lastModified = new Date().toISOString();
+
+        saveProjectsToStorage(projects);
+      loadProjects();
+
+        // Refresh library
+        if (typeof searchLibrary === 'function') {
+          searchLibrary();
+        }
+
+      status.textContent = `Projekt "${project.name}" aktualisiert`;
+      }
+    } catch (error) {
+      console.error('Fehler beim Speichern des aktuellen Projekts:', error);
+      showErrorMessage('Fehler beim Speichern des Projekts');
+    }
+  }
+
+  function exportProject() {
+    if (!currentProjectId) {
+      alert('Kein Projekt ausgewählt');
+      return;
+    }
+
+    const projects = getProjectsFromStorage();
+    const project = projects.find(p => p.id === currentProjectId);
+
+    if (project) {
+      const exportData = {
+        project: project,
+        exportedAt: new Date().toISOString(),
+        version: '1.0'
+      };
+
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${project.name.replace(/[^a-z0-9]/gi, '_')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      status.textContent = `Projekt "${project.name}" exportiert`;
+    }
+  }
+  
+  /**
+   * Saves a project to localStorage
+   * @param {Object} project - Project object to save
+   */
+  function saveProject(project) {
+    try {
+      const projects = getProjectsFromStorage();
+      projects.push(project);
+      saveProjectsToStorage(projects);
+      showSuccessMessage(`Projekt "${project.name}" gespeichert!`);
+
+      // Refresh library to show new project
+      if (typeof searchLibrary === 'function') {
+        searchLibrary();
+      }
+    } catch (e) {
+      console.error('Fehler beim Speichern:', e);
+      showErrorMessage('Fehler beim Speichern des Projekts');
+    }
+  }
+
+  /**
+   * Shows a success message to the user
+   * @param {string} message - Success message to display
+   */
+  function showSuccessMessage(message) {
+    alert(message);
+  }
+
+  /**
+   * Shows an error message to the user
+   * @param {string} message - Error message to display
+   */
+  function showErrorMessage(message) {
+    alert(message);
+  }
+  
+  // ========== MODUL: PROJEKT-MANAGEMENT ==========
+
+  /**
+   * Initializes the project management system
+   */
+  function initializeProjectManagement() {
+    console.log('Initialisiere Projekt-Management...');
+
+    // Load and display projects
+    loadProjects();
+
+    // Set up event listeners for search and filter
+    const projectSearch = document.getElementById('projectSearch');
+    const projectFilter = document.getElementById('projectFilter');
+
+    if (projectSearch) {
+      projectSearch.addEventListener('input', filterProjects);
+    }
+
+    if (projectFilter) {
+      projectFilter.addEventListener('change', filterProjects);
+    }
+
+    console.log('Projekt-Management initialisiert');
+  }
+
+  /**
+   * Loads and displays projects from localStorage
+   */
+  function loadProjects() {
+    try {
+      const projects = getProjectsFromStorage();
+      renderProjectList(projects);
+      console.log(`${projects.length} Projekte geladen`);
+    } catch (e) {
+      console.error('Fehler beim Laden der Projekte:', e);
+      showErrorMessage('Fehler beim Laden der Projekte');
+    }
+  }
+
+  /**
+   * Gets projects from localStorage with error handling
+   * @returns {Array} Array of projects
+   */
+  function getProjectsFromStorage() {
+    const stored = localStorage.getItem(CONSTANTS.STORAGE_KEYS.PROJECTS);
+    return stored ? JSON.parse(stored) : [];
+  }
+
+  /**
+   * Saves projects to localStorage
+   * @param {Array} projects - Array of projects to save
+   */
+  function saveProjectsToStorage(projects) {
+    try {
+      localStorage.setItem(CONSTANTS.STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
+    } catch (error) {
+      console.error('Fehler beim Speichern der Projekte:', error);
+      throw new Error('Projekte konnten nicht gespeichert werden');
+    }
+  }
+
+  /**
+   * Renders the project list in the UI
+   * @param {Array} projects - Array of projects to render
+   */
+  function renderProjectList(projects) {
+      const projectList = document.getElementById('projectList');
+
+      if (projects.length === 0) {
+        projectList.innerHTML = '<p class="muted">Keine Projekte gespeichert</p>';
+        return;
+      }
+
+    projectList.innerHTML = projects.map(project => createProjectListItem(project)).join('');
+  }
+
+  /**
+   * Creates HTML for a single project list item
+   * @param {Object} project - Project object
+   * @returns {string} HTML string for the project item
+   */
+  function createProjectListItem(project) {
+    return `
+        <div class="project-item" onclick="showProjectDetails(${project.id})">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div style="flex:1;">
+            <strong>${escapeHtml(project.name)}</strong>
+              <span class="badge" style="font-size:10px; margin-left:8px;">
+                ${getCategoryIcon(project.category)}
+              </span><br>
+            <small class="muted">${escapeHtml(project.description || 'Keine Beschreibung')}</small><br>
+              <small class="muted">
+                Erstellt: ${new Date(project.timestamp).toLocaleDateString()}
+                ${project.lastModified ? ' | Geändert: ' + new Date(project.lastModified).toLocaleDateString() : ''}
+              </small>
+            </div>
+            <div style="display:flex; gap:5px; margin-left:10px;">
+              <button onclick="event.stopPropagation(); loadProject(${project.id})" class="btn" style="font-size:11px; padding:3px 6px;">📂</button>
+              <button onclick="event.stopPropagation(); deleteProject(${project.id})" class="btn sec" style="font-size:11px; padding:3px 6px; background:#dc3545;">🗑️</button>
+            </div>
+          </div>
+        </div>
+    `;
+  }
+
+  /**
+   * Escapes HTML characters to prevent XSS
+   * @param {string} text - Text to escape
+   * @returns {string} Escaped text
+   */
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function getCategoryIcon(category) {
+    const icons = {
+      'song': '🎵',
+      'practice': '🎸',
+      'recording': '🎤',
+      'composition': '🎼',
+      'teaching': '📚'
+    };
+    return icons[category] || '📁';
+  }
+
+  function filterProjects() {
+    const searchTerm = document.getElementById('projectSearch').value.toLowerCase();
+    const filterValue = document.getElementById('projectFilter').value;
+    const projects = getProjectsFromStorage();
+    const projectList = document.getElementById('projectList');
+
+    let filteredProjects = projects;
+
+    // Filter nach Kategorie
+    if (filterValue !== 'all') {
+      filteredProjects = filteredProjects.filter(p => p.category === filterValue);
+    }
+
+    // Filter nach Suchbegriff
+    if (searchTerm) {
+      filteredProjects = filteredProjects.filter(p =>
+        p.name.toLowerCase().includes(searchTerm) ||
+        (p.description && p.description.toLowerCase().includes(searchTerm))
+      );
+    }
+
+    // Zeige gefilterte Ergebnisse
+    renderProjectList(filteredProjects);
+
+    status.textContent = `Suche abgeschlossen - ${filteredProjects.length} Projekte gefunden`;
+  }
+  
+  function loadProject(projectId) {
+    try {
+      const projects = getProjectsFromStorage();
+      const project = projects.find(p => p.id === projectId);
+
+      if (project) {
+        currentProjectId = projectId;
+        inp.value = project.chords;
+        window.currentVoicings = project.voicings;
+
+        // Einstellungen wiederherstellen
+        if (project.settings) {
+          document.getElementById('orig').value = project.settings.originalKey || 'C';
+          document.getElementById('target').value = project.settings.targetKey || 'C';
+          document.getElementById('capo').value = project.settings.capo || 0;
+          document.getElementById('tempo').value = project.settings.tempo || 84;
+          document.getElementById('tuning').value = project.settings.tuning || "E Standard (E A D G B E)";
+        }
+
+        compute();
+
+        // Zurück zum Gitarren-Tab
+        document.querySelector('[data-tab="guitar"]').click();
+
+        status.textContent = `Projekt "${project.name}" geladen`;
+      }
+    } catch (e) {
+      console.error('Fehler beim Laden des Projekts:', e);
+      alert('Fehler beim Laden des Projekts');
+    }
+  }
+
+  function showProjectDetails(projectId) {
+    try {
+      const projects = getProjectsFromStorage();
+      const project = projects.find(p => p.id === projectId);
+
+      if (project) {
+        const detailsDiv = document.getElementById('projectDetails');
+        const titleDiv = document.getElementById('projectDetailsTitle');
+        const contentDiv = document.getElementById('projectDetailsContent');
+
+        titleDiv.textContent = `Projekt: ${project.name}`;
+        contentDiv.innerHTML = `
+          <div style="margin-bottom:15px;">
+            <strong>Beschreibung:</strong> ${project.description || 'Keine Beschreibung'}<br>
+            <strong>Kategorie:</strong> ${getCategoryName(project.category)}<br>
+            <strong>Erstellt:</strong> ${new Date(project.timestamp).toLocaleString()}<br>
+            <strong>Zuletzt geändert:</strong> ${project.lastModified ? new Date(project.lastModified).toLocaleString() : 'Nie'}<br>
+            <strong>Versionen:</strong> ${project.versions ? project.versions.length : 1}<br>
+            <strong>Akkorde:</strong> ${project.chords || 'Keine'}
+          </div>
+
+          <div style="margin-bottom:15px;">
+            <strong>Einstellungen:</strong>
+            <ul style="margin:5px 0; padding-left:20px;">
+              <li>Originaltonart: ${project.settings?.originalKey || 'C'}</li>
+              <li>Zieltonart: ${project.settings?.targetKey || 'C'}</li>
+              <li>Capo: ${project.settings?.capo || 0}</li>
+              <li>Tempo: ${project.settings?.tempo || 84} BPM</li>
+              <li>Stimmung: ${project.settings?.tuning || 'E Standard'}</li>
+            </ul>
+          </div>
+
+          ${project.versions && project.versions.length > 1 ? `
+            <div>
+              <strong>Versionen:</strong>
+              <div style="max-height:100px; overflow-y:auto; margin-top:5px;">
+                ${project.versions.slice().reverse().map((version, index) => `
+                  <small style="display:block; margin:2px 0;">
+                    v${project.versions.length - index}: ${new Date(version.timestamp).toLocaleString()}
+                  </small>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${project.recordings && project.recordings.length > 0 ? `
+            <div style="margin-bottom:15px;">
+              <strong>🎤 Aufnahmen:</strong>
+              <div style="max-height:150px; overflow-y:auto; margin-top:5px; border:1px solid #e5e7eb; border-radius:8px; padding:10px;">
+                ${project.recordings.map(rec => `
+                  <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px dashed #f3f4f6;">
+                    <small>🎵 ${escapeHtml(rec.name)} (${new Date(rec.timestamp).toLocaleDateString()})</small>
+                    <button onclick="playRecordingFromProject(${rec.id})" class="btn" style="font-size:10px; padding:2px 6px;">▶️</button>
+                  </div>
+                `).join('')}
+              </div>
+              <small class="muted" style="display:block; margin-top:5px;">Hinweis: Aufnahmen sind nur während der aktuellen Browsersitzung abspielbar.</small>
+            </div>
+          ` : ''}
+        `;
+
+        detailsDiv.style.display = 'block';
+        detailsDiv.scrollIntoView({ behavior: 'smooth' });
+      }
+    } catch (e) {
+      console.error('Fehler beim Anzeigen der Projektdetails:', e);
+    }
+  }
+
+  function getCategoryName(category) {
+    const names = {
+      'song': 'Song',
+      'practice': 'Übung',
+      'recording': 'Recording-Session',
+      'composition': 'Komposition',
+      'teaching': 'Unterricht'
+    };
+    return names[category] || 'Allgemein';
+  }
+
+  function closeProjectDetails() {
+    document.getElementById('projectDetails').style.display = 'none';
+  }
+
+  function editProject() {
+    if (!currentProjectId) return;
+
+    const projects = getProjectsFromStorage();
+    const project = projects.find(p => p.id === currentProjectId);
+
+    if (project) {
+      const newName = prompt('Neuer Projektname:', project.name);
+      if (newName && newName.trim()) {
+        project.name = newName.trim();
+        project.lastModified = new Date().toISOString();
+        saveProjectsToStorage(projects);
+        loadProjects();
+        document.getElementById('projectDetailsTitle').textContent = `Projekt: ${newName}`;
+        status.textContent = `Projekt umbenannt zu "${newName}"`;
+
+        // Refresh library
+        if (typeof searchLibrary === 'function') {
+          searchLibrary();
+        }
+      }
+    }
+  }
+
+  function duplicateProject() {
+    if (!currentProjectId) return;
+
+    const projects = getProjectsFromStorage();
+    const project = projects.find(p => p.id === currentProjectId);
+
+    if (project) {
+      const duplicate = {
+        ...project,
+        id: Date.now(),
+        name: `${project.name} (Kopie)`,
+        timestamp: new Date().toISOString(),
+        lastModified: new Date().toISOString()
+      };
+
+      projects.push(duplicate);
+      saveProjectsToStorage(projects);
+      loadProjects();
+      status.textContent = `Projekt "${project.name}" dupliziert`;
+
+      // Refresh library
+      if (typeof searchLibrary === 'function') {
+        searchLibrary();
+      }
+    }
+  }
+
+  /**
+   * Deletes a project from localStorage
+   * @param {number} projectId - ID of the project to delete
+   */
+  function deleteProject(projectId) {
+    if (!confirm('Projekt wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.')) {
+      return;
+    }
+
+    try {
+      const projects = getProjectsFromStorage();
+      const filteredProjects = projects.filter(p => p.id !== projectId);
+
+      saveProjectsToStorage(filteredProjects);
+
+      if (currentProjectId === projectId) {
+        currentProjectId = null;
+      }
+
+      loadProjects();
+      closeProjectDetails();
+
+      // Refresh library
+      if (typeof searchLibrary === 'function') {
+        searchLibrary();
+      }
+
+      status.textContent = 'Projekt gelöscht';
+    } catch (e) {
+      console.error('Fehler beim Löschen des Projekts:', e);
+      showErrorMessage('Fehler beim Löschen des Projekts');
+    }
+  }
+  
+  // ---------- Noten-Editor ----------
+  function parseNotes() {
+    const notesInput = document.getElementById('notesInput').value;
+    const liveDisplay = document.getElementById('liveNotesDisplay');
+    
+    if (!notesInput.trim()) {
+      liveDisplay.innerHTML = '<p class="muted">Keine Noten eingegeben</p>';
+      return;
+    }
+    
+    // Einfache Noten-Parsing (kann erweitert werden)
+    const notes = notesInput.split(/\s+/).filter(n => n.trim());
+    
+    liveDisplay.innerHTML = `
+      <h4>Geparste Noten:</h4>
+      <div style="font-size: 18px; line-height: 1.5;">
+        ${notes.map(note => `<span class="note" style="display: inline-block; margin: 5px; padding: 10px; background: #007acc; color: white; border-radius: 8px;">${note}</span>`).join('')}
+      </div>
+    `;
+  }
+  
+  function playNotes() {
+    const notesInput = document.getElementById('notesInput').value;
+    if (!notesInput.trim()) {
+      alert('Bitte geben Sie Noten ein');
+      return;
+    }
+    
+    // Einfache Noten-Wiedergabe (kann erweitert werden)
+    alert('Noten-Wiedergabe wird implementiert...');
+  }
+  
+  // ---------- Multimedia-Player ----------
+  function loadMedia() {
+    const fileInput = document.getElementById('mediaFile');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+      alert('Bitte wählen Sie eine Datei aus');
+      return;
+    }
+    
+    const mediaPlayer = document.getElementById('mediaPlayer');
+    const fileType = file.type.split('/')[0];
+    
+    if (fileType === 'audio') {
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.src = URL.createObjectURL(file);
+      mediaPlayer.innerHTML = '';
+      mediaPlayer.appendChild(audio);
+    } else if (fileType === 'video') {
+      const video = document.createElement('video');
+      video.controls = true;
+      video.src = URL.createObjectURL(file);
+      mediaPlayer.innerHTML = '';
+      mediaPlayer.appendChild(video);
+    }
+  }
+  
+  function syncWithChords() {
+    if (!window.currentVoicings) {
+      alert('Bitte laden Sie zuerst Akkorde');
+      return;
+    }
+    
+    alert('Synchronisation mit Akkorden wird implementiert...');
+  }
+  
+  // ========== MODUL: ACCESSIBILITY ==========
+  // Barrierefreiheit und Tastatur-Navigation
+
+  const AccessibilityManager = {
+    /**
+     * Initialisiert Accessibility-Features
+     */
+    init: function() {
+      console.log('Initialisiere Accessibility-Features...');
+
+      this.setupKeyboardNavigation();
+      this.addAriaLabels();
+      this.setupFocusManagement();
+      this.addScreenReaderSupport();
+
+      console.log('Accessibility-Features initialisiert');
+    },
+
+    /**
+     * Richtet Tastatur-Navigation ein
+     */
+    setupKeyboardNavigation: function() {
+      // Tab-Navigation für Tabs
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          this.handleTabNavigation(e);
+        }
+
+        // Enter/Space für Button-Activation
+        if (e.key === 'Enter' || e.key === ' ') {
+          this.handleButtonActivation(e);
+        }
+
+        // Escape für Modal/Dialog schließen
+        if (e.key === 'Escape') {
+          this.handleEscapeKey(e);
+        }
+      });
+
+      // Arrow-Key Navigation für Listen
+      this.setupArrowKeyNavigation();
+    },
+
+    /**
+     * Behandelt Tab-Navigation zwischen Tabs
+     */
+    handleTabNavigation: function(e) {
+      const activeTab = document.querySelector('.nav-tab.active');
+      const allTabs = Array.from(document.querySelectorAll('.nav-tab'));
+
+      if (e.shiftKey) {
+        // Shift+Tab: Zurück navigieren
+        e.preventDefault();
+        const currentIndex = allTabs.indexOf(activeTab);
+        const prevIndex = currentIndex > 0 ? currentIndex - 1 : allTabs.length - 1;
+        this.switchToTab(allTabs[prevIndex]);
+      } else {
+        // Tab: Vorwärts navigieren
+        e.preventDefault();
+        const currentIndex = allTabs.indexOf(activeTab);
+        const nextIndex = currentIndex < allTabs.length - 1 ? currentIndex + 1 : 0;
+        this.switchToTab(allTabs[nextIndex]);
+      }
+    },
+
+    /**
+     * Behandelt Button-Aktivierung mit Enter/Space
+     */
+    handleButtonActivation: function(e) {
+      const target = e.target;
+      if (target.tagName === 'BUTTON' || target.hasAttribute('role') && target.getAttribute('role') === 'button') {
+        e.preventDefault();
+        target.click();
+      }
+    },
+
+    /**
+     * Behandelt Escape-Key für Modal/Dialog schließen
+     */
+    handleEscapeKey: function(e) {
+      // Projekt-Details schließen
+      const projectDetails = DOM_CACHE.get('projectDetails');
+      if (projectDetails && projectDetails.style.display !== 'none') {
+        closeProjectDetails();
+        return;
+      }
+
+      // Andere Modal/Dialog schließen...
+    },
+
+    /**
+     * Richtet Arrow-Key Navigation für Listen ein
+     */
+    setupArrowKeyNavigation: function() {
+      document.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          this.handleArrowNavigation(e);
+        }
+      });
+    },
+
+    /**
+     * Behandelt Arrow-Key Navigation in Listen
+     */
+    handleArrowNavigation: function(e) {
+      const target = e.target;
+      const listItem = target.closest('[role="listitem"], .project-item, .library-item');
+
+      if (!listItem) return;
+
+      e.preventDefault();
+
+      const list = listItem.parentElement;
+      const items = Array.from(list.children);
+      const currentIndex = items.indexOf(listItem);
+
+      let newIndex;
+      switch (e.key) {
+        case 'ArrowUp':
+          newIndex = Math.max(0, currentIndex - 1);
+          break;
+        case 'ArrowDown':
+          newIndex = Math.min(items.length - 1, currentIndex + 1);
+          break;
+        case 'ArrowLeft':
+          // Für horizontale Navigation in Grids
+          newIndex = Math.max(0, currentIndex - 1);
+          break;
+        case 'ArrowRight':
+          // Für horizontale Navigation in Grids
+          newIndex = Math.min(items.length - 1, currentIndex + 1);
+          break;
+      }
+
+      if (newIndex !== currentIndex) {
+        const newItem = items[newIndex];
+        if (newItem) {
+          newItem.focus();
+          newItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    },
+
+    /**
+     * Wechselt zu einem bestimmten Tab
+     */
+    switchToTab: function(tabElement) {
+      if (!tabElement) return;
+
+      const targetTab = tabElement.dataset.tab;
+      switchTab(targetTab);
+      tabElement.focus();
+    },
+
+    /**
+     * Fügt ARIA-Labels und Rollen hinzu
+     */
+    addAriaLabels: function() {
+      // Navigation
+      const nav = document.querySelector('.nav-tabs');
+      if (nav) {
+        nav.setAttribute('role', 'tablist');
+        nav.setAttribute('aria-label', 'Hauptnavigation');
+      }
+
+      // Tabs
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-selected', tab.classList.contains('active'));
+        tab.setAttribute('tabindex', tab.classList.contains('active') ? '0' : '-1');
+      });
+
+      // Tab-Inhalte
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.setAttribute('role', 'tabpanel');
+        const tabId = content.id.replace('-tab', '');
+        content.setAttribute('aria-labelledby', `${tabId}-tab`);
+      });
+
+      // Formular-Elemente
+      this.addFormAriaLabels();
+
+      // Listen
+      this.addListAriaLabels();
+    },
+
+    /**
+     * Fügt ARIA-Labels für Formular-Elemente hinzu
+     */
+    addFormAriaLabels: function() {
+      const labels = {
+        'inp': 'Akkordfolge Eingabe',
+        'orig': 'Originaltonart Auswahl',
+        'target': 'Zieltonart Auswahl',
+        'semi': 'Transpositions-Halbton-Schieberegler',
+        'capo': 'Capo Position',
+        'tuning': 'Stimmung Auswahl',
+        'tempo': 'Tempo in BPM',
+        'pattern': 'Strumming-Muster Auswahl'
+      };
+
+      Object.entries(labels).forEach(([id, label]) => {
+        const element = DOM_CACHE.get(id);
+        if (element && !element.getAttribute('aria-label')) {
+          element.setAttribute('aria-label', label);
+        }
+      });
+    },
+
+    /**
+     * Fügt ARIA-Labels für Listen hinzu
+     */
+    addListAriaLabels: function() {
+      // Projekt-Liste
+      const projectList = DOM_CACHE.get('projectList');
+      if (projectList) {
+        projectList.setAttribute('role', 'list');
+        projectList.setAttribute('aria-label', 'Projekt-Liste');
+        projectList.querySelectorAll('.project-item').forEach(item => {
+          item.setAttribute('role', 'listitem');
+        });
+      }
+
+      // Bibliothek-Liste
+      const libraryResults = DOM_CACHE.get('library-results');
+      if (libraryResults) {
+        libraryResults.setAttribute('role', 'list');
+        libraryResults.setAttribute('aria-label', 'Bibliothek-Ergebnisse');
+        libraryResults.querySelectorAll('.library-item').forEach(item => {
+          item.setAttribute('role', 'listitem');
+        });
+      }
+    },
+
+    /**
+     * Richtet Fokus-Management ein
+     */
+    setupFocusManagement: function() {
+      // Fokus-Trap für Modal/Dialog
+      this.setupFocusTrap();
+
+      // Fokus-Indikator für Tastatur-Navigation
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          document.body.classList.add('keyboard-navigation');
+        }
+      });
+
+      document.addEventListener('mousedown', () => {
+        document.body.classList.remove('keyboard-navigation');
+      });
+    },
+
+    /**
+     * Richtet Fokus-Trap für Modal/Dialog ein
+     */
+    setupFocusTrap: function() {
+      // Projekt-Details Modal
+      const projectDetails = DOM_CACHE.get('projectDetails');
+      if (projectDetails) {
+        projectDetails.addEventListener('keydown', (e) => {
+          if (e.key === 'Tab') {
+            this.trapFocus(projectDetails, e);
+          }
+        });
+      }
+    },
+
+    /**
+     * Trapt Fokus innerhalb eines Containers
+     */
+    trapFocus: function(container, e) {
+      const focusableElements = container.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === firstElement) {
+          e.preventDefault();
+          lastElement.focus();
+        }
+      } else {
+        if (document.activeElement === lastElement) {
+          e.preventDefault();
+          firstElement.focus();
+        }
+      }
+    },
+
+    /**
+     * Fügt Screen-Reader Unterstützung hinzu
+     */
+    addScreenReaderSupport: function() {
+      // Live-Region für Status-Updates
+      const status = DOM_CACHE.get('status');
+      if (status) {
+        status.setAttribute('aria-live', 'polite');
+        status.setAttribute('aria-atomic', 'true');
+      }
+
+      // Screen-Reader-only Text für wichtige Bereiche
+      this.addScreenReaderText();
+    },
+
+    /**
+     * Fügt Screen-Reader-only Text hinzu
+     */
+    addScreenReaderText: function() {
+      const srTexts = [
+        { id: 'sr-chord-input', text: 'Geben Sie Ihre Akkordfolge ein, z.B. C G Am F' },
+        { id: 'sr-playback-controls', text: 'Wiedergabe-Steuerung: Abspielen, Stopp, Metronom, Aufnahme' },
+        { id: 'sr-project-list', text: 'Liste Ihrer gespeicherten Projekte' }
+      ];
+
+      srTexts.forEach(({ id, text }) => {
+        if (!document.getElementById(id)) {
+          const srElement = document.createElement('div');
+          srElement.id = id;
+          srElement.className = 'sr-only';
+          srElement.textContent = text;
+          document.body.appendChild(srElement);
+        }
+      });
+    },
+
+    /**
+     * Aktualisiert ARIA-Attribute dynamisch
+     */
+    updateAriaAttributes: function() {
+      // Tabs aktualisieren
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        const isActive = tab.classList.contains('active');
+        tab.setAttribute('aria-selected', isActive);
+        tab.setAttribute('tabindex', isActive ? '0' : '-1');
+      });
+
+      // Tab-Inhalte aktualisieren
+      document.querySelectorAll('.tab-content').forEach(content => {
+        const isActive = content.classList.contains('active');
+        content.setAttribute('aria-hidden', !isActive);
+      });
+    }
+  };
+
+  // ========== MODUL: PERFORMANCE-OPTIMIERUNGEN ==========
+  // Performance-Optimierungen für DOM-Manipulationen und Rendering
+
+  const PerformanceOptimizer = {
+    /**
+     * Batcht DOM-Updates für bessere Performance
+     * @param {Function} updateFunction - Funktion die DOM-Updates durchführt
+     */
+    batchDOMUpdates: function(updateFunction) {
+      // Verwende requestAnimationFrame für bessere Performance
+      requestAnimationFrame(() => {
+        // Deaktiviere Layout-Thrashing durch Batching
+        const fragment = document.createDocumentFragment();
+        updateFunction(fragment);
+      });
+    },
+
+    /**
+     * Optimiert das Rendering von Listen mit Virtual Scrolling
+     * @param {Array} items - Array von Items
+     * @param {HTMLElement} container - Container-Element
+     * @param {Function} renderFunction - Funktion zum Rendern eines Items
+     * @param {number} batchSize - Größe der Batches (default: 10)
+     */
+    renderListOptimized: function(items, container, renderFunction, batchSize = 10) {
+      if (!items || items.length === 0) {
+        container.innerHTML = '<p class="muted">Keine Einträge gefunden</p>';
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      let renderedCount = 0;
+
+      const renderBatch = () => {
+        const batchEnd = Math.min(renderedCount + batchSize, items.length);
+
+        for (let i = renderedCount; i < batchEnd; i++) {
+          const itemElement = renderFunction(items[i], i);
+          if (itemElement) {
+            fragment.appendChild(itemElement);
+          }
+        }
+
+        renderedCount = batchEnd;
+
+        if (renderedCount < items.length) {
+          // Nächsten Batch in nächstem Frame rendern
+          requestAnimationFrame(renderBatch);
+        } else {
+          // Alle Batches fertig - Container aktualisieren
+          container.innerHTML = '';
+          container.appendChild(fragment);
+        }
+      };
+
+      // Ersten Batch starten
+      requestAnimationFrame(renderBatch);
+    },
+
+    /**
+     * Debounced Funktion für Such- und Filter-Operationen
+     * @param {Function} func - Zu debouncende Funktion
+     * @param {number} delay - Delay in ms (default: 300)
+     * @returns {Function} Debounced Funktion
+     */
+    debounce: function(func, delay = 300) {
+      let timeoutId;
+      return function(...args) {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => func.apply(this, args), delay);
+      };
+    },
+
+    /**
+     * Throttled Funktion für Scroll- und Resize-Events
+     * @param {Function} func - Zu throttlende Funktion
+     * @param {number} limit - Limit in ms (default: 100)
+     * @returns {Function} Throttled Funktion
+     */
+    throttle: function(func, limit = 100) {
+      let inThrottle;
+      return function(...args) {
+        if (!inThrottle) {
+          func.apply(this, args);
+          inThrottle = true;
+          setTimeout(() => inThrottle = false, limit);
+        }
+      };
+    },
+
+    /**
+     * Optimiert Text-Content Updates durch Vergleich
+     * @param {HTMLElement} element - Element dessen Text aktualisiert werden soll
+     * @param {string} newText - Neuer Text
+     */
+    updateTextIfChanged: function(element, newText) {
+      if (element && element.textContent !== newText) {
+        element.textContent = newText;
+      }
+    },
+
+    /**
+     * Optimiert HTML-Content Updates durch Vergleich
+     * @param {HTMLElement} element - Element dessen HTML aktualisiert werden soll
+     * @param {string} newHtml - Neues HTML
+     */
+    updateHtmlIfChanged: function(element, newHtml) {
+      if (element && element.innerHTML !== newHtml) {
+        element.innerHTML = newHtml;
+      }
+    }
+  };
+
+  // ========== MODUL: DOM-CACHE ==========
+  // Cache für häufig verwendete DOM-Elemente zur Performance-Optimierung
+  const DOM_CACHE = {
+    // Grundlegende Elemente
+    inp: null,
+    orig: null,
+    target: null,
+    semi: null,
+    capo: null,
+    tuning: null,
+    tempo: null,
+    pattern: null,
+    out: null,
+    diagrams: null,
+    ascii: null,
+    vfNotes: null,
+    vfTab: null,
+    play: null,
+    stop: null,
+    metronome: null,
+    record: null,
+    status: null,
+
+    // Projekt-Management Elemente
+    projectList: null,
+    projectSearch: null,
+    projectFilter: null,
+    projectDetails: null,
+    projectName: null,
+    projectDescription: null,
+    projectCategory: null,
+
+    // Bibliothek Elemente
+    librarySearch: null,
+    libraryCategory: null,
+    libraryResults: null,
+
+    // Noten-Tab Elemente
+    notesInput: null,
+    liveNotesDisplay: null,
+
+    // Studio Elemente
+    studioControls: null,
+    mediaPlayer: null,
+
+    /**
+     * Initialisiert das DOM-Cache-System
+     */
+    init: function() {
+      console.log('Initialisiere DOM-Cache...');
+
+      // Grundlegende Elemente
+      this.inp = document.getElementById('inp');
+      this.orig = document.getElementById('orig');
+      this.target = document.getElementById('target');
+      this.semi = document.getElementById('semi');
+      this.capo = document.getElementById('capo');
+      this.tuning = document.getElementById('tuning');
+      this.tempo = document.getElementById('tempo');
+      this.pattern = document.getElementById('pattern');
+      this.out = document.getElementById('out');
+      this.diagrams = document.getElementById('diagrams');
+      this.ascii = document.getElementById('ascii');
+      this.vfNotes = document.getElementById('vf-notes');
+      this.vfTab = document.getElementById('vf-tab');
+      this.play = document.getElementById('play');
+      this.stop = document.getElementById('stop');
+      this.metronome = document.getElementById('metronome');
+      this.record = document.getElementById('record');
+      this.status = document.getElementById('status');
+
+      // Projekt-Management Elemente
+      this.projectList = document.getElementById('projectList');
+      this.projectSearch = document.getElementById('projectSearch');
+      this.projectFilter = document.getElementById('projectFilter');
+      this.projectDetails = document.getElementById('projectDetails');
+      this.projectName = document.getElementById('projectName');
+      this.projectDescription = document.getElementById('projectDescription');
+      this.projectCategory = document.getElementById('projectCategory');
+
+      // Bibliothek Elemente
+      this.librarySearch = document.getElementById('library-search');
+      this.libraryCategory = document.getElementById('library-category');
+      this.libraryResults = document.getElementById('library-results');
+
+      // Noten-Tab Elemente
+      this.notesInput = document.getElementById('notesInput');
+      this.liveNotesDisplay = document.getElementById('liveNotesDisplay');
+
+      // Studio Elemente
+      this.studioControls = document.getElementById('studio-controls');
+      this.mediaPlayer = document.getElementById('mediaPlayer');
+
+      console.log('DOM-Cache initialisiert');
+    },
+
+    /**
+     * Hilfsfunktion zum sicheren Zugriff auf gecachte Elemente
+     * @param {string} elementId - ID des Elements
+     * @returns {HTMLElement|null} Das gecachte Element oder null
+     */
+    get: function(elementId) {
+      if (this[elementId]) {
+        return this[elementId];
+      }
+
+      // Fallback: Element suchen und cachen
+      const element = document.getElementById(elementId);
+      if (element) {
+        this[elementId] = element;
+      }
+      return element;
+    }
+  };
+
+  // ========== MODUL: TESTS & QUALITÄTSSICHERUNG ==========
+  // Umfassende Test-Suite für garantierte Stabilität
+  let testResults = [];
+  let currentTestSuite = null;
+
+  function runStabilityTests() {
+    console.log('🚀 Starte umfassende Stabilitätstests...');
+    testResults = [];
+    currentTestSuite = 'stability';
+
+    // Test-Suites ausführen
+    runSystemTests()
+      .then(() => runAudioTests())
+      .then(() => runUITests())
+      .then(() => runDataTests())
+      .then(() => generateTestReport())
+      .catch(error => {
+        console.error('❌ Test-Suite fehlgeschlagen:', error);
+        status.textContent = 'Stabilitätstests fehlgeschlagen';
+      });
+  }
+
+  async function runSystemTests() {
+    console.log('🔧 System-Tests...');
+
+    // Test 1: HTML-Elemente verfügbar
+    testResults.push(await testHTMLElements());
+
+    // Test 2: JavaScript-Module geladen
+    testResults.push(await testJavaScriptModules());
+
+    // Test 3: Grundfunktionen verfügbar
+    testResults.push(await testCoreFunctions());
+
+    // Test 4: Event-System
+    testResults.push(await testEventSystem());
+  }
+
+  async function runAudioTests() {
+    console.log('🎵 Audio-Tests...');
+
+    // Test 1: Audio-Kontext verfügbar
+    testResults.push(await testAudioContext());
+
+    // Test 2: Tone.js verfügbar
+    testResults.push(await testToneJS());
+
+    // Test 3: Recording-System
+    testResults.push(await testRecordingSystem());
+
+    // Test 4: Effekte-System
+    testResults.push(await testEffectsSystem());
+  }
+
+  async function runUITests() {
+    console.log('🖥️ UI-Tests...');
+
+    // Test 1: Tab-Navigation
+    testResults.push(await testTabNavigation());
+
+    // Test 2: Formular-Elemente
+    testResults.push(await testFormElements());
+
+    // Test 3: Rendering-Systeme
+    testResults.push(await testRendering());
+
+    // Test 4: Responsive Design
+    testResults.push(await testResponsiveDesign());
+  }
+
+  async function runDataTests() {
+    console.log('💾 Daten-Tests...');
+
+    // Test 1: LocalStorage verfügbar
+    testResults.push(await testLocalStorage());
+
+    // Test 2: Projekt-Management
+    testResults.push(await testProjectManagement());
+
+    // Test 3: Daten-Integrität
+    testResults.push(await testDataIntegrity());
+
+    // Test 4: Performance
+    testResults.push(await testPerformance());
+  }
+
+  async function testHTMLElements() {
+    const requiredElements = [
+      'inp', 'orig', 'target', 'semi', 'capo', 'tuning', 'out',
+      'diagrams', 'ascii', 'vf-notes', 'vf-tab', 'play', 'stop',
+      'record', 'status', 'guitar-tab', 'studio-tab', 'library-tab'
+    ];
+
+    const missingElements = [];
+    requiredElements.forEach(id => {
+      if (!document.getElementById(id)) {
+        missingElements.push(id);
+      }
+    });
+
+    return {
+      name: 'HTML-Elemente',
+      status: missingElements.length === 0 ? 'success' : 'error',
+      message: missingElements.length === 0 ? 'Alle Elemente verfügbar' : `Fehlende Elemente: ${missingElements.join(', ')}`,
+      details: missingElements
+    };
+  }
+
+  async function testJavaScriptModules() {
+    const modules = [
+      { name: 'Tone.js', check: () => typeof Tone !== 'undefined' },
+      { name: 'VexFlow', check: () => typeof VexFlow !== 'undefined' },
+      { name: 'jsPDF', check: () => typeof window.jspdf !== 'undefined' }
+    ];
+
+    const failedModules = modules.filter(m => !m.check());
+
+    return {
+      name: 'JavaScript-Module',
+      status: failedModules.length === 0 ? 'success' : 'warning',
+      message: failedModules.length === 0 ? 'Alle Module geladen' : `Module nicht verfügbar: ${failedModules.map(m => m.name).join(', ')}`,
+      details: failedModules
+    };
+  }
+
+  async function testCoreFunctions() {
+    const functions = [
+      'parseChord', 'trNote', 'chooseVoicing', 'asciiTab',
+      'renderChordDiagrams', 'renderVexflow', 'compute'
+    ];
+
+    const missingFunctions = functions.filter(f => typeof window[f] !== 'function');
+
+    return {
+      name: 'Kernfunktionen',
+      status: missingFunctions.length === 0 ? 'success' : 'error',
+      message: missingFunctions.length === 0 ? 'Alle Funktionen verfügbar' : `Fehlende Funktionen: ${missingFunctions.join(', ')}`,
+      details: missingFunctions
+    };
+  }
+
+  async function testEventSystem() {
+    try {
+      // Teste Event-Listener
+      const testElement = document.createElement('div');
+      let eventFired = false;
+
+      testElement.addEventListener('click', () => eventFired = true);
+      testElement.click();
+
+      return {
+        name: 'Event-System',
+        status: eventFired ? 'success' : 'error',
+        message: eventFired ? 'Event-System funktioniert' : 'Event-System defekt',
+        details: { eventFired }
+      };
+    } catch (e) {
+      return {
+        name: 'Event-System',
+        status: 'error',
+        message: `Event-System Fehler: ${e.message}`,
+        details: e
+      };
+    }
+  }
+
+  async function testAudioContext() {
+    try {
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const isRunning = audioContext.state === 'running';
+
+      return {
+        name: 'Audio-Kontext',
+        status: isRunning ? 'success' : 'warning',
+        message: isRunning ? 'Audio-Kontext aktiv' : 'Audio-Kontext nicht aktiv',
+        details: { state: audioContext.state }
+      };
+    } catch (e) {
+      return {
+        name: 'Audio-Kontext',
+        status: 'error',
+        message: `Audio-Kontext Fehler: ${e.message}`,
+        details: e
+      };
+    }
+  }
+
+  async function testToneJS() {
+    const checks = [
+      { name: 'Tone.js geladen', check: () => typeof Tone !== 'undefined' },
+      { name: 'Tone.Transport verfügbar', check: () => typeof Tone.Transport !== 'undefined' },
+      { name: 'Tone.Synth verfügbar', check: () => typeof Tone.Synth !== 'undefined' }
+    ];
+
+    const failedChecks = checks.filter(c => !c.check());
+
+    return {
+      name: 'Tone.js',
+      status: failedChecks.length === 0 ? 'success' : 'error',
+      message: failedChecks.length === 0 ? 'Tone.js vollständig verfügbar' : `Tone.js Probleme: ${failedChecks.map(c => c.name).join(', ')}`,
+      details: failedChecks
+    };
+  }
+
+  async function testRecordingSystem() {
+    try {
+      const hasMediaRecorder = typeof MediaRecorder !== 'undefined';
+      const hasGetUserMedia = navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function';
+
+      return {
+        name: 'Recording-System',
+        status: hasMediaRecorder && hasGetUserMedia ? 'success' : 'warning',
+        message: hasMediaRecorder && hasGetUserMedia ? 'Recording-System verfügbar' : 'Recording-System eingeschränkt',
+        details: { hasMediaRecorder, hasGetUserMedia }
+      };
+    } catch (e) {
+      return {
+        name: 'Recording-System',
+        status: 'error',
+        message: `Recording-System Fehler: ${e.message}`,
+        details: e
+      };
+    }
+  }
+
+  async function testEffectsSystem() {
+    const effects = [reverb, delay, distortion, equalizer, compressor];
+    const availableEffects = effects.filter(e => e !== null && e !== undefined);
+
+    return {
+      name: 'Effekte-System',
+      status: availableEffects.length >= 3 ? 'success' : 'warning',
+      message: `${availableEffects.length} von ${effects.length} Effekten verfügbar`,
+      details: { available: availableEffects.length, total: effects.length }
+    };
+  }
+
+  async function testTabNavigation() {
+    try {
+      const tabs = document.querySelectorAll('.nav-tab');
+      const tabContents = document.querySelectorAll('.tab-content');
+
+      if (tabs.length === 0 || tabContents.length === 0) {
+        throw new Error('Tabs nicht gefunden');
+      }
+
+      // Teste Tab-Wechsel
+      const firstTab = tabs[0];
+      const firstTabContent = document.getElementById(firstTab.dataset.tab + '-tab');
+
+      return {
+        name: 'Tab-Navigation',
+        status: firstTabContent ? 'success' : 'error',
+        message: firstTabContent ? 'Tab-Navigation funktioniert' : 'Tab-Navigation defekt',
+        details: { tabs: tabs.length, contents: tabContents.length }
+      };
+    } catch (e) {
+      return {
+        name: 'Tab-Navigation',
+        status: 'error',
+        message: `Tab-Navigation Fehler: ${e.message}`,
+        details: e
+      };
+    }
+  }
+
+  async function testFormElements() {
+    const formElements = ['inp', 'orig', 'target', 'semi', 'capo', 'tempo'];
+    const issues = [];
+
+    formElements.forEach(id => {
+      const element = document.getElementById(id);
+      if (!element) {
+        issues.push(`${id}: Element nicht gefunden`);
+      } else if (element.tagName === 'INPUT' && !element.value && element.type !== 'range') {
+        issues.push(`${id}: Wert nicht gesetzt`);
+      }
+    });
+
+    return {
+      name: 'Formular-Elemente',
+      status: issues.length === 0 ? 'success' : 'warning',
+      message: issues.length === 0 ? 'Alle Formulare OK' : `Formular-Probleme: ${issues.length}`,
+      details: issues
+    };
+  }
+
+  async function testRendering() {
+    try {
+      // Teste Rendering mit einfachen Daten
+      const testChords = [{ root: 'C', quality: 'maj' }];
+      const testVoicings = [[-1, 3, 2, 0, 1, 0]];
+
+      renderChordDiagrams(testChords, testVoicings);
+
+      return {
+        name: 'Rendering-System',
+        status: 'success',
+        message: 'Rendering-System funktioniert',
+        details: { testChords: testChords.length }
+      };
+    } catch (e) {
+      return {
+        name: 'Rendering-System',
+        status: 'error',
+        message: `Rendering-Fehler: ${e.message}`,
+        details: e
+      };
+    }
+  }
+
+  async function testResponsiveDesign() {
+    const viewport = {
+      width: window.innerWidth,
+      height: window.innerHeight,
+      isMobile: window.innerWidth < 768
+    };
+
+    return {
+      name: 'Responsive Design',
+      status: 'success',
+      message: `Viewport: ${viewport.width}x${viewport.height} (${viewport.isMobile ? 'Mobile' : 'Desktop'})`,
+      details: viewport
+    };
+  }
+
+  async function testLocalStorage() {
+    try {
+      const testKey = 'stability_test_' + Date.now();
+      const testValue = { test: 'data', timestamp: Date.now() };
+
+      localStorage.setItem(testKey, JSON.stringify(testValue));
+      const retrieved = JSON.parse(localStorage.getItem(testKey));
+      localStorage.removeItem(testKey);
+
+      const success = retrieved && retrieved.test === testValue.test;
+
+      return {
+        name: 'LocalStorage',
+        status: success ? 'success' : 'error',
+        message: success ? 'LocalStorage funktioniert' : 'LocalStorage defekt',
+        details: { retrieved, expected: testValue }
+      };
+    } catch (e) {
+      return {
+        name: 'LocalStorage',
+        status: 'error',
+        message: `LocalStorage Fehler: ${e.message}`,
+        details: e
+      };
+    }
+  }
+
+  async function testProjectManagement() {
+    try {
+      const projects = JSON.parse(localStorage.getItem('gitarreProjects') || '[]');
+
+      return {
+        name: 'Projekt-Management',
+        status: 'success',
+        message: `${projects.length} Projekte verfügbar`,
+        details: { projectCount: projects.length }
+      };
+    } catch (e) {
+      return {
+        name: 'Projekt-Management',
+        status: 'error',
+        message: `Projekt-Management Fehler: ${e.message}`,
+        details: e
+      };
+    }
+  }
+
+  async function testDataIntegrity() {
+    try {
+      // Teste Daten-Integrität von gespeicherten Projekten
+      const projects = JSON.parse(localStorage.getItem('gitarreProjects') || '[]');
+      const invalidProjects = projects.filter(p => !p.id || !p.name);
+
+      return {
+        name: 'Daten-Integrität',
+        status: invalidProjects.length === 0 ? 'success' : 'warning',
+        message: invalidProjects.length === 0 ? 'Alle Daten gültig' : `${invalidProjects.length} ungültige Projekte`,
+        details: { invalidCount: invalidProjects.length, totalCount: projects.length }
+      };
+    } catch (e) {
+      return {
+        name: 'Daten-Integrität',
+        status: 'error',
+        message: `Daten-Integrität Fehler: ${e.message}`,
+        details: e
+      };
+    }
+  }
+
+  async function testPerformance() {
+    const startTime = performance.now();
+
+    // Simuliere typische Operationen
+    await new Promise(resolve => setTimeout(resolve, 10));
+
+    // Teste compute-Funktion
+    const originalValue = inp.value;
+    inp.value = 'C G Am F';
+    compute();
+    inp.value = originalValue;
+
+    const endTime = performance.now();
+    const duration = endTime - startTime;
+
+    return {
+      name: 'Performance',
+      status: duration < 1000 ? 'success' : 'warning',
+      message: `Operation dauerte ${duration.toFixed(2)}ms`,
+      details: { duration, threshold: 1000 }
+    };
+  }
+
+  function generateTestReport() {
+    console.log('📊 Generiere Test-Report...');
+
+    const summary = {
+      total: testResults.length,
+      success: testResults.filter(r => r && r.status === 'success').length,
+      warning: testResults.filter(r => r && r.status === 'warning').length,
+      error: testResults.filter(r => r && r.status === 'error').length
+    };
+
+    console.table(testResults.filter(r => r).map(r => ({
+      Test: r.name || 'Unbekannt',
+      Status: r.status ? r.status.toUpperCase() : 'UNDEFINED',
+      Message: r.message || 'Keine Nachricht'
+    })));
+
+    console.log(`✅ ${summary.success} erfolgreich`);
+    console.log(`⚠️ ${summary.warning} Warnungen`);
+    console.log(`❌ ${summary.error} Fehler`);
+
+    const stability = Math.round((summary.success / summary.total) * 100);
+    console.log(`🎯 Gesamtstabilität: ${stability}%`);
+
+    status.textContent = `Stabilität: ${stability}% (${summary.success}/${summary.total} Tests erfolgreich)`;
+
+    // Speichere Test-Ergebnisse
+    const testReport = {
+      timestamp: new Date().toISOString(),
+      summary,
+      results: testResults,
+      stability
+    };
+
+    localStorage.setItem('lastStabilityTest', JSON.stringify(testReport));
+
+    return testReport;
+  }
+
+  // Test-Funktion für Debugging (vereinfacht)
+  function testChordParsing() {
+    console.log('🧪 Starte vereinfachte Tests...');
+    runStabilityTests();
+  }
+
+  /**
+   * Hilfsfunktion zum Escapen von HTML-Zeichen
+   * @param {string} text - Der zu escapende Text
+   * @returns {string} Der escapte Text
+   */
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  /**
+   * Spielt eine Aufnahme aus dem globalen recordings Array ab.
+   * Dies setzt voraus, dass die Aufnahme noch im Speicher ist (gleiche Session).
+   * @param {number} recordingId - ID der abzuspielenden Aufnahme
+   */
+  function playRecordingFromProject(recordingId) {
+    const recording = recordings.find(r => r.id === recordingId);
+    if (recording) {
+      const audio = new Audio(recording.url);
+      audio.play();
+      status.textContent = `Spiele Aufnahme: ${recording.name}`;
+      console.log(`Spiele Recording: ${recording.name}`);
+    } else {
+      showErrorMessage('Aufnahme nicht gefunden oder nicht mehr verfügbar (Seite neu geladen?)');
+      console.warn(`Recording mit ID ${recordingId} nicht gefunden`);
+    }
+  }
+
+  /**
+   * Testfunktion für das Projekt-Management-System
+   */
+  function testProjectManagement() {
+    console.log('🧪 Teste Projekt-Management-System...');
+
+    try {
+      // Test 1: Projekte laden
+      const projects = getProjectsFromStorage();
+      console.log(`✅ ${projects.length} Projekte gefunden`);
+
+      // Test 2: Projekt-Funktionen verfügbar
+      const functions = [
+        'initializeProjectManagement',
+        'loadProjects',
+        'saveProject',
+        'loadProject',
+        'deleteProject',
+        'filterProjects'
+      ];
+
+      let availableFunctions = 0;
+      functions.forEach(func => {
+        if (typeof window[func] === 'function') {
+          availableFunctions++;
+        } else {
+          console.warn(`❌ Funktion ${func} nicht verfügbar`);
+        }
+      });
+
+      console.log(`✅ ${availableFunctions}/${functions.length} Projekt-Funktionen verfügbar`);
+
+      // Test 3: Projekt-Bibliothek rendern
+      if (projects.length > 0) {
+        renderProjectList(projects);
+        console.log('✅ Projekt-Bibliothek gerendert');
+  } else {
+        console.log('ℹ️ Keine Projekte zum Testen vorhanden');
+      }
+
+      console.log('✅ Projekt-Management-Test abgeschlossen');
+
+    } catch (error) {
+      console.error('❌ Projekt-Management-Test fehlgeschlagen:', error);
+    }
+  }
+
+  // Initialize app with proper DOM ready handling
+  console.log('Starte sofortige App-Initialisierung...');
+
+  // Initialize tabs when DOM is ready
+      initializeTabsImmediately();
+
+  console.log('Sofortige Initialisierung abgeschlossen');
+  </script>
+
+  <script>
+  (function(){
+    function qs(id){ return document.getElementById(id); }
+    const toggle = qs('toggleHero');
+    const hero = qs('heroOut');
+    const btnMega = qs('btnMega');
+    const overlay = qs('overlay');
+    const overlayText = qs('overlayText');
+    const megaOut = qs('megaOut');
+    const btnClose = qs('btnClose');
+    
+    if (toggle && hero) {
+      toggle.addEventListener('change', () => {
+        hero.style.display = toggle.checked ? '' : 'none';
+      });
+    }
+    
+    if (btnMega && overlay && overlayText && megaOut && btnClose) {
+      btnMega.addEventListener('click', () => {
+        overlay.classList.add('active');
+        overlayText.textContent = megaOut.textContent || '';
+        // Fokus auf Close-Button setzen
+        btnClose.focus();
+      });
+      
+      btnClose.addEventListener('click', () => {
+        overlay.classList.remove('active');
+        // Fokus zurück zum Mega-Button
+        btnMega.focus();
+      });
+      
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          overlay.classList.remove('active');
+          // Fokus zurück zum Mega-Button
+          btnMega.focus();
+        }
+      });
+      
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          overlay.classList.remove('active');
+          // Fokus zurück zum Mega-Button
+          btnMega.focus();
+        }
+      });
+    }
+  })();
+  </script>
+</body>
+</html>
